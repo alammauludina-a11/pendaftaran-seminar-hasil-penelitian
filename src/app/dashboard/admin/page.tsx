@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut, X, Users, Sparkles, Menu } from "lucide-react";
+import { useState } from "react";
+import { LogOut, X, Users, Sparkles, Menu, Lock } from "lucide-react";
 import DashboardAnalisis from "./DashboardAnalisis";
 import AnalisisLog from "./AnalisisLog";
 import ViewPilihSeminar from "./_components/ViewPilihSeminar";
@@ -13,11 +14,13 @@ import ModalVerifikasi from "./_components/ModalVerifikasi";
 import ModalHapusPeriode from "./_components/ModalHapusPeriode";
 import ModalTambahData from "./_components/ModalTambahData";
 import NotifikasiAdmin from "./_components/NotifikasiAdmin";
+import ModalUbahPassword from "./_components/ModalUbahPassword";
 import { AdminContext } from "./AdminContext";
 import { useAdminDashboard } from "./useAdminDashboard";
 
 export default function AdminDashboard() {
   const admin = useAdminDashboard();
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
   const {
     handleLogout, currentView, setCurrentView, setActivePeriodeId, isMobileMenuOpen, setIsMobileMenuOpen,
     selectedPendaftar, isVerifikasiModalOpen, showDeleteModal, showAddDataModal, activePeriode,
@@ -85,6 +88,9 @@ export default function AdminDashboard() {
               <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold border-2 border-white ml-1 sm:ml-0 text-sm sm:text-base">
                 AD
               </div>
+              <button onClick={() => setShowPasswordModal(true)} className="p-1.5 sm:p-2 hover:bg-white/10 rounded-lg transition-colors" title="Ubah Password">
+                <Lock size={20} className="text-white" />
+              </button>
               <button onClick={handleLogout} className="p-1.5 sm:p-2 hover:bg-white/10 rounded-lg transition-colors" title="Keluar">
                 <LogOut size={20} className="text-red-300" />
               </button>
@@ -177,6 +183,9 @@ export default function AdminDashboard() {
         {/* Modal Input Data (Mahasiswa / Dosen) */}
         {showAddDataModal && <ModalTambahData />}
         </main>
+
+        {/* Modal Ubah Password */}
+        {showPasswordModal && <ModalUbahPassword onClose={() => setShowPasswordModal(false)} />}
 
         {/* Footer */}
         <footer className="bg-slate-100 border-t border-slate-200 py-6 mt-auto z-10 relative">

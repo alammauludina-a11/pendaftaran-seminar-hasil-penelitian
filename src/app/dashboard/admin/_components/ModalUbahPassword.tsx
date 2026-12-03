@@ -5,7 +5,7 @@ import { Lock, XCircle, CheckCircle2 } from "lucide-react";
 import { changePassword } from "../../../../lib/auth-client";
 
 // Modal ubah password untuk admin, sama dengan milik mahasiswa dan dosen.
-export default function ModalUbahPassword({ onClose }: { onClose: () => void }) {
+export default function ModalUbahPassword({ onClose, onBerhasil }: { onClose: () => void; onBerhasil?: () => void }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordStatus, setPasswordStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -38,6 +38,8 @@ export default function ModalUbahPassword({ onClose }: { onClose: () => void }) 
           body: JSON.stringify({ plainPassword: newPassword }),
         });
         setPasswordStatus("success");
+        // Muat ulang data agar Data Master langsung menampilkan password baru
+        onBerhasil?.();
         setTimeout(onClose, 2000);
       }
     } catch (err: unknown) {

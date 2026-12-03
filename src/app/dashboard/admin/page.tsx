@@ -185,7 +185,7 @@ export default function AdminDashboard() {
         </main>
 
         {/* Modal Ubah Password */}
-        {showPasswordModal && <ModalUbahPassword onClose={() => setShowPasswordModal(false)} />}
+        {showPasswordModal && <ModalUbahPassword onClose={() => setShowPasswordModal(false)} onBerhasil={() => admin.fetchData(true)} />}
 
         {/* Footer */}
         <footer className="bg-slate-100 border-t border-slate-200 py-6 mt-auto z-10 relative">

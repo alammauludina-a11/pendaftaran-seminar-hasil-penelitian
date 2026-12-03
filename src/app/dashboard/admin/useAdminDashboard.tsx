@@ -221,6 +221,28 @@ export function useAdminDashboard() {
     return () => clearInterval(interval);
   }, []);
 
+  // Browsers slow timers down in background tabs: reload as soon as the admin comes back to this tab,
+  // and when opening Data Master, so changes made by dosen/mahasiswa meanwhile show up right away.
+  const lastSilentReloadRef = useRef(0);
+  const reloadIfIdle = () => {
+    if (currentViewRef.current === "pengaturan" || pendingWritesRef.current > 0) return;
+    if (Date.now() - lastSilentReloadRef.current < 5000) return; // focus and visibilitychange fire together
+    lastSilentReloadRef.current = Date.now();
+    fetchData(true);
+  };
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === "visible") reloadIfIdle(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, []);
+  useEffect(() => {
+    if (currentView === "master") reloadIfIdle();
+  }, [currentView]);
+
   // Tab State inside Manajemen
   const [activeTab, setActiveTab] = useState<"verifikasi" | "finalisasi" | "pembahas" | "pengumuman" | "kelas" | "rekapitulasi" | "pemantauan">("verifikasi");
   const [pemantauanFilter, setPemantauanFilter] = useState<"semua" | "belum" | "sudah" | "ditolak" | "tidak_di_acuan">("semua");

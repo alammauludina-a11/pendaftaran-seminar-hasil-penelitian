@@ -8,8 +8,8 @@ export default function ViewMasterData() {
     fileInputRef, handleImportExcel, handleDownloadTemplate, fileInputDosenRef, handleImportExcelDosen,
     handleDownloadTemplateDosen, masterMahasiswa, masterDosen, masterAdmin, setCurrentView, activeMasterTab,
     setActiveMasterTab, selectedMasterIds, setSelectedMasterIds, masterSearch, setMasterSearch,
-    masterAngkatanFilter, setMasterAngkatanFilter, setShowAddDataModal, handleGenerateAkunMahasiswa,
-    handleGenerateAkunDosen, handleGenerateAkunAdmin, handleGenerateSemuaAkun, handleEditMasterData,
+    masterAngkatanFilter, setMasterAngkatanFilter, handleGenerateAkunMahasiswa,
+    handleGenerateAkunDosen, handleGenerateAkunAdmin, handleGenerateSemuaAkun, handleEditMasterData, handleTambahMasterData,
     handleDeleteMasterData, handleBulkDeleteMasterData, uniqueAngkatan, currentMasterData,
     renderMasterSortableHeader, handleSelectAllMaster, handleExportMasterPDF, toggleSelectMaster, isAdminUtama,
   } = useAdmin();
@@ -133,7 +133,7 @@ export default function ViewMasterData() {
                 <KeyRound size={16} className="text-slate-500" /> Generate Semua Akun
               </button>
               <button
-                onClick={() => setShowAddDataModal(true)}
+                onClick={handleTambahMasterData}
                 className="h-10 px-4 rounded-xl bg-[#06125C] text-sm font-semibold text-white inline-flex items-center gap-2 hover:bg-[#06125C]/90 transition-colors"
               >
                 <Plus size={16} /> Tambah Data

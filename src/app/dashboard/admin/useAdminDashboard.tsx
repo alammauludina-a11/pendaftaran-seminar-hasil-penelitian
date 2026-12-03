@@ -306,7 +306,8 @@ export function useAdminDashboard() {
     angkatan: "60",
     prodi: "Akuntansi",
     status_jabatan: "Aktif",
-    statusDosen: "Dosen Tetap"
+    statusDosen: "Dosen Tetap",
+    username: ""
   });
 
 
@@ -413,6 +414,14 @@ export function useAdminDashboard() {
     }
   };
 
+  // "Tambah Data" always opens an empty add form, even right after an edit was cancelled
+  const handleTambahMasterData = () => {
+    setIsEditMode(false);
+    setEditId(null);
+    setAddForm({ nim_nip: "", name: "", angkatan: "60", prodi: "Akuntansi", status_jabatan: "Aktif", statusDosen: "Dosen Tetap", username: "" });
+    setShowAddDataModal(true);
+  };
+
   const handleEditMasterData = (type: "mahasiswa" | "dosen" | "admin", data: any) => {
     setIsEditMode(true);
     setEditId(data.id);
@@ -423,6 +432,7 @@ export function useAdminDashboard() {
       prodi: type === "admin" ? "" : data.prodi,
       status_jabatan: type === "mahasiswa" ? data.status : (type === "dosen" ? data.jabatan : ""),
       statusDosen: type === "dosen" ? (data.statusDosen || "Dosen Tetap") : "Dosen Tetap",
+      username: type === "dosen" ? (data.account?.username || "") : "",
     });
     setShowAddDataModal(true);
   };
@@ -1318,6 +1328,7 @@ export function useAdminDashboard() {
     handleGenerateAkunAdmin,
     handleGenerateSemuaAkun,
     handleEditMasterData,
+    handleTambahMasterData,
     handleDeleteMasterData,
     handleBulkDeleteMasterData,
     handleBatalBentukKelas,

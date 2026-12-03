@@ -6,8 +6,13 @@ import { useAdmin } from "../AdminContext";
 export default function ModalTambahData() {
   const {
     setMasterMahasiswa, setMasterDosen, setMasterAdmin, activeMasterTab, setShowAddDataModal, isEditMode,
-    setIsEditMode, editId, setEditId, addForm, setAddForm,
+    setIsEditMode, editId, setEditId, addForm, setAddForm, masterDosen, masterMahasiswa, masterAdmin,
   } = useAdmin();
+  // Only a dosen with a login account has a username to edit
+  const dosenPunyaAkun = activeMasterTab === "dosen" && isEditMode && !!masterDosen.find((d) => d.id === editId)?.account;
+  // A username must stay unique across mahasiswa, dosen and admin; the server checks this again on save
+  const usernameDipakai = dosenPunyaAkun && addForm.username.trim() !== "" &&
+    [...masterMahasiswa, ...masterDosen, ...masterAdmin].some((u) => u.id !== editId && u.account?.username?.toLowerCase() === addForm.username.trim().toLowerCase());
 
   return (
     <div className="fixed inset-0 bg-slate-900/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
@@ -48,6 +53,7 @@ export default function ModalTambahData() {
                 prodi: addForm.prodi,
                 jabatan: addForm.status_jabatan,
                 statusDosen: addForm.statusDosen,
+                ...(isEditMode && dosenPunyaAkun ? { username: addForm.username } : {}),
               };
             } else {
               body = { name: addForm.name };
@@ -69,7 +75,10 @@ export default function ModalTambahData() {
                 }
               } else if (activeMasterTab === "dosen") {
                 if (isEditMode) {
-                  setMasterDosen(prev => prev.map(d => d.id === editId ? data.dosen : d));
+                  // The PUT answer has no account details: keep the row's account, with the (possibly new) username
+                  setMasterDosen(prev => prev.map(d => d.id === editId
+                    ? { ...d, ...data.dosen, account: d.account ? { ...d.account, username: data.dosen.username || d.account.username } : null }
+                    : d));
                 } else {
                   setMasterDosen(prev => [...prev, data.dosen]);
                 }
@@ -83,7 +92,7 @@ export default function ModalTambahData() {
               setShowAddDataModal(false);
               setIsEditMode(false);
               setEditId(null);
-              setAddForm({ nim_nip: "", name: "", angkatan: "60", prodi: "Akuntansi", status_jabatan: "Aktif", statusDosen: "Dosen Tetap" });
+              setAddForm({ nim_nip: "", name: "", angkatan: "60", prodi: "Akuntansi", status_jabatan: "Aktif", statusDosen: "Dosen Tetap", username: "" });
             } else {
               alert(data.error || "Gagal menyimpan.");
             }
@@ -147,6 +156,36 @@ export default function ModalTambahData() {
                   />
                 </div>
               )}
+            {activeMasterTab === "dosen" && isEditMode && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Username (Login)</label>
+                  {dosenPunyaAkun ? (
+                    <>
+                      <input
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={30}
+                        pattern="[A-Za-z0-9_.]+"
+                        title="Huruf, angka, titik (.), atau garis bawah (_), tanpa spasi"
+                        value={addForm.username}
+                        onChange={(e) => setAddForm({ ...addForm, username: e.target.value.replace(/\s/g, "").toLowerCase() })}
+                        aria-invalid={usernameDipakai}
+                        className={`w-full px-4 py-2.5 rounded-xl border bg-slate-50 focus:bg-white focus:ring-2 outline-none text-sm font-mono transition-all ${usernameDipakai ? "border-red-300 focus:ring-red-200" : "border-slate-200 focus:ring-[#06125C]/20"}`}
+                      />
+                      {usernameDipakai ? (
+                        <p className="text-xs font-medium text-red-600 mt-1">Username ini sudah dipakai pengguna lain. Gunakan username lain.</p>
+                      ) : (
+                        <p className="text-xs text-slate-500 mt-1">3–30 karakter: huruf kecil, angka, titik, atau garis bawah. Password tidak berubah.</p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                      Akun login belum dibuat. Tekan <span className="font-semibold">Generate Akun</span> terlebih dahulu untuk membuat username.
+                    </p>
+                  )}
+                </div>
+              )}
             {activeMasterTab === "dosen" && (
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Status Dosen</label>
@@ -173,7 +212,8 @@ export default function ModalTambahData() {
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2.5 bg-[#06125C] hover:bg-[#06125C]/90 text-white rounded-xl text-sm font-bold transition-colors shadow-sm"
+              disabled={usernameDipakai}
+              className="flex-1 px-4 py-2.5 bg-[#06125C] hover:bg-[#06125C]/90 text-white rounded-xl text-sm font-bold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Simpan Data
             </button>

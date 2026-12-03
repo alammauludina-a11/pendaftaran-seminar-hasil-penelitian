@@ -53,6 +53,24 @@ export async function PUT(
       return NextResponse.json({ error: "Nama wajib diisi." }, { status: 400 });
     }
 
+    // Username (login) is only changed when the caller sends one, and only for a dosen whose account exists
+    let username: string | undefined;
+    if (body.username !== undefined && body.username !== null) {
+      username = String(body.username).trim().toLowerCase();
+      if (!/^[a-z0-9_.]{3,30}$/.test(username)) {
+        return NextResponse.json({ error: "Username harus 3–30 karakter dan hanya berisi huruf, angka, titik (.), atau garis bawah (_)." }, { status: 400 });
+      }
+      const dosen = await db.query.users.findFirst({ where: eq(users.id, id), columns: { username: true } });
+      if (!dosen?.username) {
+        return NextResponse.json({ error: "Akun login dosen ini belum dibuat. Tekan Generate Akun terlebih dahulu." }, { status: 400 });
+      }
+      if (username === dosen.username) {
+        username = undefined;
+      } else if (await db.query.users.findFirst({ where: and(eq(users.username, username), ne(users.id, id)), columns: { id: true } })) {
+        return NextResponse.json({ error: `Username "${username}" sudah dipakai pengguna lain.` }, { status: 409 });
+      }
+    }
+
     const dosenLain = await db.select({ nama: users.nama }).from(users).where(and(eq(users.role, "dosen"), ne(users.id, id)));
     if (dosenLain.some((d) => d.nama && kunciNamaDosen(d.nama) === kunciNamaDosen(name))) {
       return NextResponse.json({ error: "Dosen lain dengan nama ini sudah terdaftar." }, { status: 409 });
@@ -68,6 +86,7 @@ export async function PUT(
           prodi: prodi,
           jabatan: jabatan,
           statusDosen: statusDosen,
+          ...(username ? { username, displayUsername: username } : {}),
         })
         .where(eq(users.id, id))
         .returning();
@@ -82,7 +101,7 @@ export async function PUT(
       return NextResponse.json({ error: "Data dosen tidak ditemukan." }, { status: 404 });
     }
 
-    catatAktivitas({ kategori: "master", aksi: "master.ubah", deskripsi: `Mengubah data dosen ${name}`, targetTipe: "dosen", targetId: id });
+    catatAktivitas({ kategori: "master", aksi: "master.ubah", deskripsi: username ? `Mengubah data dosen ${name} (username menjadi ${username})` : `Mengubah data dosen ${name}`, targetTipe: "dosen", targetId: id });
 
     return NextResponse.json({
       message: "Data dosen berhasil diubah.",
@@ -93,6 +112,7 @@ export async function PUT(
         prodi: updated[0].prodi,
         jabatan: updated[0].jabatan,
         statusDosen: updated[0].statusDosen,
+        username: updated[0].username,
       }
     }, { status: 200 });
   } catch (error: any) {

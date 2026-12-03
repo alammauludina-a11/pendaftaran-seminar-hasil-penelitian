@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { users, account } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
+import { usernameAdminBerikutnya } from "@/lib/username-admin";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { catatAktivitas } from "@/lib/audit";
@@ -31,13 +32,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Akun untuk admin ini sudah pernah di-generate." }, { status: 400 });
     }
 
-    // Generate a unique username
-    const nameSlug = (user.nama || "admin").toLowerCase().replace(/[^a-z0-9]/g, "").substring(0, 10);
-    let generatedUsername = `admin_${nameSlug}`;
-    let counter = 1;
-    while (await db.query.users.findFirst({ where: eq(users.username, generatedUsername) })) {
-      generatedUsername = `admin_${nameSlug}_${counter++}`;
-    }
+    // Username follows the existing admins: admin2, admin3, ...
+    const usernameAda = await db.select({ username: users.username }).from(users).where(like(users.username, "admin%"));
+    const generatedUsername = usernameAdminBerikutnya(usernameAda.map((u) => u.username));
 
     const password = "password123";
 

@@ -68,14 +68,14 @@ export default function NotifikasiAdmin({ onBuka }: { onBuka?: () => void }) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setBuka(b => !b)}
-        className={`relative p-2 rounded-lg transition-colors ${buka ? "bg-white/20" : "bg-white/10 hover:bg-white/20"}`}
+        className={`relative h-10 w-10 flex items-center justify-center rounded-lg transition-colors ${buka ? "bg-white/20" : "hover:bg-white/10"}`}
         title="Notifikasi"
         aria-label={total > 0 ? `Notifikasi, ${total} perlu ditindaklanjuti` : "Notifikasi"}
         aria-expanded={buka}
       >
-        <Bell size={20} className="text-white/90" />
+        <Bell size={18} className="text-white" />
         {total > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-[#06125C]">
+          <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-[#06125C]">
             {total > 99 ? "99+" : total}
           </span>
         )}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LogOut, X, Users, Sparkles, Menu, Lock } from "lucide-react";
+import { LogOut, X, Users, Sparkles, Menu, Lock, ScrollText } from "lucide-react";
+import { HeaderBrand, HeaderIdentitas, HeaderTombol, HeaderPemisah } from "../_components/HeaderDashboard";
 import DashboardAnalisis from "./DashboardAnalisis";
 import AnalisisLog from "./AnalisisLog";
 import ViewPilihSeminar from "./_components/ViewPilihSeminar";
@@ -31,94 +32,61 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-[#06125C]/20 flex flex-col">
         {/* Navigation */}
         <nav className="w-full z-50 bg-[#06125C] text-white shadow-md sticky top-0">
-          <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="h-12 bg-white rounded-lg p-1 shadow-inner flex items-center justify-center cursor-pointer" onClick={() => setCurrentView("visual_awal")}>
-                <img
-                  src="/logo.png"
-                  alt="Logo SV IPB"
-                  className="h-full w-auto object-contain"
-                  onError={(e) => { e.currentTarget.style.display = 'none' }}
-                />
-              </div>
-              <span className="font-semibold text-xl tracking-tight hidden sm:block">Seminar Hub - Portal Admin</span>
-              <span className="font-semibold text-xl tracking-tight sm:hidden">Portal Admin</span>
-            </div>
-            <div className="flex items-center gap-1 sm:gap-4">
-              <div className="hidden sm:flex items-center gap-4">
-                <button
-                  onClick={() => { setCurrentView("master"); setActivePeriodeId(null); }}
-                  className="flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors"
-                  title="Data Master Pengguna"
-                >
-                  <Users className="w-5 h-5 text-white/90" />
-                  <span className="text-white font-medium">Master</span>
-                </button>
-                <button
-                  onClick={() => { setCurrentView("analisis"); setActivePeriodeId(null); }}
-                  className="flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors"
-                  title="Dashboard Analisis"
-                >
-                  <Sparkles className="w-5 h-5 text-white/90" />
-                  <span className="text-white font-medium">Analisis</span>
-                </button>
-                <button
-                  onClick={() => { setCurrentView("analisis_log"); setActivePeriodeId(null); }}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors border border-white/20 ${currentView === "analisis_log" ? 'bg-white/20 shadow-inner' : 'hover:bg-white/10'}`}
-                  title="Analisis Log"
-                >
-                  <Sparkles size={16} className="text-blue-200" />
-                  <span className="text-white font-medium">Analisis Log</span>
-                </button>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+            <HeaderBrand portal="Portal Admin" onClick={() => setCurrentView("visual_awal")} />
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <div className="hidden sm:flex items-center gap-1 lg:gap-2">
+                <HeaderTombol ikon={Users} label="Master" berbingkai aktif={currentView === "master"} labelDari="md"
+                  onClick={() => { setCurrentView("master"); setActivePeriodeId(null); }} />
+                <HeaderTombol ikon={Sparkles} label="Analisis" berbingkai aktif={currentView === "analisis"} labelDari="md"
+                  onClick={() => { setCurrentView("analisis"); setActivePeriodeId(null); }} />
+                <HeaderTombol ikon={ScrollText} label="Analisis Log" berbingkai aktif={currentView === "analisis_log"} labelDari="md"
+                  onClick={() => { setCurrentView("analisis_log"); setActivePeriodeId(null); }} />
               </div>
 
+              <HeaderPemisah />
               <NotifikasiAdmin onBuka={() => setIsMobileMenuOpen(false)} />
 
               {/* Mobile Menu Toggle */}
-              <button 
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
-                className="sm:hidden p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors ml-1"
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="sm:hidden h-10 w-10 flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors"
+                aria-label="Menu"
               >
                 {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
 
-              <div className="hidden md:flex flex-col text-right mr-2 ml-2">
-                <span className="text-sm font-semibold">Administrator Seminar</span>
-              </div>
-              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold border-2 border-white ml-1 sm:ml-0 text-sm sm:text-base">
+              <HeaderIdentitas nama="Administrator" keterangan="Seminar AKN SV IPB" />
+              <div className="hidden sm:flex h-10 w-10 rounded-full bg-blue-500 items-center justify-center text-white text-sm font-bold border-2 border-white shrink-0 mx-1">
                 AD
               </div>
-              <button onClick={() => setShowPasswordModal(true)} className="p-1.5 sm:p-2 hover:bg-white/10 rounded-lg transition-colors" title="Ubah Password">
-                <Lock size={20} className="text-white" />
-              </button>
-              <button onClick={handleLogout} className="p-1.5 sm:p-2 hover:bg-white/10 rounded-lg transition-colors" title="Keluar">
-                <LogOut size={20} className="text-red-300" />
-              </button>
+              <HeaderTombol ikon={Lock} label="Ubah Password" labelDari="xl" onClick={() => setShowPasswordModal(true)} />
+              <HeaderTombol ikon={LogOut} label="Keluar" labelDari="xl" bahaya onClick={handleLogout} />
             </div>
           </div>
-        
+
           {/* Mobile Dropdown Menu */}
           {isMobileMenuOpen && (
-            <div className="sm:hidden bg-[#06125C] border-t border-white/10 px-6 py-4 flex flex-col gap-3 shadow-lg absolute w-full left-0 animate-in fade-in slide-in-from-top-2">
+            <div className="sm:hidden bg-[#06125C] border-t border-white/10 px-4 py-4 flex flex-col gap-2 shadow-lg absolute w-full left-0 animate-in fade-in slide-in-from-top-2">
               <button
                 onClick={() => { setCurrentView("master"); setActivePeriodeId(null); setIsMobileMenuOpen(false); }}
-                className="flex items-center justify-center gap-2 px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors w-full"
+                className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors w-full ${currentView === "master" ? "bg-white/20" : "bg-white/10 hover:bg-white/20"}`}
               >
-                <Users className="w-5 h-5 text-white/90" />
+                <Users size={18} className="text-white" />
                 <span className="text-white font-medium">Data Master</span>
               </button>
               <button
                 onClick={() => { setCurrentView("analisis"); setActivePeriodeId(null); setIsMobileMenuOpen(false); }}
-                className="flex items-center justify-center gap-2 px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors w-full"
+                className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors w-full ${currentView === "analisis" ? "bg-white/20" : "bg-white/10 hover:bg-white/20"}`}
               >
-                <Sparkles className="w-5 h-5 text-white/90" />
+                <Sparkles size={18} className="text-white" />
                 <span className="text-white font-medium">Analisis</span>
               </button>
               <button
                 onClick={() => { setCurrentView("analisis_log"); setActivePeriodeId(null); setIsMobileMenuOpen(false); }}
-                className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors w-full border ${currentView === "analisis_log" ? 'border-white/20 bg-white/20' : 'border-transparent bg-white/10 hover:bg-white/20'}`}
+                className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors w-full ${currentView === "analisis_log" ? "bg-white/20" : "bg-white/10 hover:bg-white/20"}`}
               >
-                <Sparkles size={16} className="text-blue-200" />
+                <ScrollText size={18} className="text-white" />
                 <span className="text-white font-medium">Analisis Log</span>
               </button>
             </div>

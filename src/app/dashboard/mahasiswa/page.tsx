@@ -26,6 +26,7 @@ import {
   FileCheck,
   ArrowLeft
 } from "lucide-react";
+import { HeaderBrand, HeaderIdentitas, HeaderTombol, HeaderPemisah } from "../_components/HeaderDashboard";
 
 export default function MahasiswaDashboard() {
   const router = useRouter();
@@ -456,44 +457,16 @@ export default function MahasiswaDashboard() {
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-[#06125C]/20 flex flex-col">
       {/* Navigation */}
       <nav className="w-full z-50 bg-[#06125C] text-white shadow-md sticky top-0">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-12 bg-white rounded-lg p-1 shadow-inner flex items-center justify-center">
-              <img
-                src="/logo.png"
-                alt="Logo SV IPB"
-                className="h-full w-auto object-contain"
-                onError={(e) => { e.currentTarget.style.display = 'none' }}
-              />
-            </div>
-            <span className="font-semibold text-xl tracking-tight hidden sm:block">Seminar Hub AKN SV IPB</span>
-            <span className="font-semibold text-xl tracking-tight sm:hidden">Seminar Hub</span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <div className="hidden md:flex flex-col items-end">
-              <span className="text-sm font-semibold">{user.nama}</span>
-              <span className="text-xs text-blue-200">{user.nim} • Mahasiswa</span>
-              {mhsAngkatan !== "-" && mhsAngkatan !== "" && (
-                <span className="text-[10px] bg-blue-800/50 px-2 py-0.5 rounded-full text-blue-100 mt-1">
-                  Angkatan {mhsAngkatan}
-                </span>
-              )}
-            </div>
-            <button
-              onClick={() => setShowPasswordModal(true)}
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 transition px-4 py-2 rounded-xl text-sm font-medium"
-            >
-              <Lock size={16} />
-              <span className="hidden sm:inline">Ubah Password</span>
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 transition px-4 py-2 rounded-xl text-sm font-medium"
-            >
-              <LogOut size={16} />
-              <span className="hidden sm:inline">Keluar</span>
-            </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+          <HeaderBrand portal="Portal Mahasiswa" />
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <HeaderIdentitas
+              nama={user.nama}
+              keterangan={<>{user.nim}{mhsAngkatan !== "-" && mhsAngkatan !== "" && <> • Angkatan {mhsAngkatan}</>}</>}
+            />
+            <HeaderPemisah />
+            <HeaderTombol ikon={Lock} label="Ubah Password" onClick={() => setShowPasswordModal(true)} />
+            <HeaderTombol ikon={LogOut} label="Keluar" bahaya onClick={handleLogout} />
           </div>
         </div>
       </nav>

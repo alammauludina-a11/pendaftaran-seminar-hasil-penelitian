@@ -4,6 +4,7 @@ import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { isAdminUtama } from "@/lib/admin-utama";
 import { catatAktivitas, labelUsers } from "@/lib/audit";
 
 export async function DELETE(
@@ -14,6 +15,10 @@ export async function DELETE(
     const authSession = await auth.api.getSession({ headers: await headers() });
     if (!authSession?.user || authSession.user.role !== "admin") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    // Data Admin is only for the first admin
+    if (!isAdminUtama(authSession.user as { role?: string; username?: string | null })) {
+      return NextResponse.json({ error: "Hanya admin utama yang dapat mengelola Data Admin." }, { status: 403 });
     }
 
     const { id } = await params;
@@ -38,6 +43,10 @@ export async function PUT(
     const authSession = await auth.api.getSession({ headers: await headers() });
     if (!authSession?.user || authSession.user.role !== "admin") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    // Data Admin is only for the first admin
+    if (!isAdminUtama(authSession.user as { role?: string; username?: string | null })) {
+      return NextResponse.json({ error: "Hanya admin utama yang dapat mengelola Data Admin." }, { status: 403 });
     }
 
     const { id } = await params;

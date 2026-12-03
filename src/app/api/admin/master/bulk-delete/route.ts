@@ -4,6 +4,7 @@ import { users } from "@/db/schema";
 import { eq, inArray, and } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { isAdminUtama } from "@/lib/admin-utama";
 import { catatAktivitas, labelUsers } from "@/lib/audit";
 
 export async function POST(request: Request) {
@@ -21,6 +22,10 @@ export async function POST(request: Request) {
 
     if (!["mahasiswa", "dosen", "admin"].includes(type)) {
       return NextResponse.json({ error: "Tipe data tidak valid." }, { status: 400 });
+    }
+
+    if (type === "admin" && !isAdminUtama(authSession.user as { role?: string; username?: string | null })) {
+      return NextResponse.json({ error: "Hanya admin utama yang dapat mengelola Data Admin." }, { status: 403 });
     }
 
     const label = await labelUsers(ids);

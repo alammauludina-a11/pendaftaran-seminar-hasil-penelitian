@@ -1,7 +1,8 @@
 // All state and actions of the admin dashboard. The views read them through useAdmin() (AdminContext).
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
+import { isAdminUtama as cekAdminUtama } from "@/lib/admin-utama";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -15,6 +16,9 @@ export type KunciUrutRekap = 'name' | 'moderatorCount' | 'pembimbingCount';
 
 export function useAdminDashboard() {
   const router = useRouter();
+  // Analisis Log and Data Admin are only for the first admin (the API checks it again)
+  const { data: sessionData } = useSession();
+  const isAdminUtama = cekAdminUtama(sessionData?.user as { role?: string; username?: string | null } | undefined);
   const handleLogout = async () => {
     await authClient.signOut();
     document.cookie = "user-role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
@@ -1186,6 +1190,7 @@ export function useAdminDashboard() {
     jalankanSekali,
     sedangProses,
     fetchData,
+    isAdminUtama,
     currentView,
     setCurrentView,
     selectedSeminarType,

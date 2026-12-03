@@ -11,7 +11,7 @@ export default function ViewMasterData() {
     masterAngkatanFilter, setMasterAngkatanFilter, setShowAddDataModal, handleGenerateAkunMahasiswa,
     handleGenerateAkunDosen, handleGenerateAkunAdmin, handleGenerateSemuaAkun, handleEditMasterData,
     handleDeleteMasterData, handleBulkDeleteMasterData, uniqueAngkatan, currentMasterData,
-    renderMasterSortableHeader, handleSelectAllMaster, toggleSelectMaster,
+    renderMasterSortableHeader, handleSelectAllMaster, toggleSelectMaster, isAdminUtama,
   } = useAdmin();
 
   return (
@@ -43,12 +43,14 @@ export default function ViewMasterData() {
           >
             Data Dosen
           </button>
-          <button
-            onClick={() => { setActiveMasterTab("admin"); setSelectedMasterIds([]); }}
-            className={`px-6 py-4 text-sm font-bold ${activeMasterTab === "admin" ? "text-[#06125C] border-b-2 border-[#06125C]" : "text-slate-500 hover:text-slate-800"}`}
-          >
-            Data Admin
-          </button>
+          {isAdminUtama && (
+            <button
+              onClick={() => { setActiveMasterTab("admin"); setSelectedMasterIds([]); }}
+              className={`px-6 py-4 text-sm font-bold ${activeMasterTab === "admin" ? "text-[#06125C] border-b-2 border-[#06125C]" : "text-slate-500 hover:text-slate-800"}`}
+            >
+              Data Admin
+            </button>
+          )}
         </div>
 
         <div className="p-6">

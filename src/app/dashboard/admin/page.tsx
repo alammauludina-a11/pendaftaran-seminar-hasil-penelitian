@@ -18,15 +18,12 @@ import NotifikasiAdmin from "./_components/NotifikasiAdmin";
 import ModalUbahPassword from "./_components/ModalUbahPassword";
 import { AdminContext } from "./AdminContext";
 import { useAdminDashboard } from "./useAdminDashboard";
-import { useSession } from "@/lib/auth-client";
-import { isAdminUtama } from "@/lib/admin-utama";
 
 export default function AdminDashboard() {
   const admin = useAdminDashboard();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   // Analisis Log (login and activity logs) is only for the first admin
-  const { data: sessionData } = useSession();
-  const bolehLihatLog = isAdminUtama(sessionData?.user as { role?: string; username?: string | null } | undefined);
+  const bolehLihatLog = admin.isAdminUtama;
   const {
     handleLogout, currentView, setCurrentView, setActivePeriodeId, isMobileMenuOpen, setIsMobileMenuOpen,
     selectedPendaftar, isVerifikasiModalOpen, showDeleteModal, showAddDataModal, activePeriode,

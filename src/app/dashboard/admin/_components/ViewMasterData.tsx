@@ -246,7 +246,7 @@ export default function ViewMasterData() {
                     <td className="p-4 text-slate-500">{i + 1}</td>
                     <td className="p-4 font-semibold text-slate-800">{d.name}</td>
                         <td className="p-4 text-center">
-                          <span className={`px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm ${d.statusDosen === "Dosen Praktisi/Luar" ? "bg-amber-100 text-amber-700 border border-amber-200" : "bg-blue-100 text-blue-700 border border-blue-200"}`}>
+                          <span className={`inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold ring-1 ring-inset ${d.statusDosen === "Dosen Praktisi/Luar" ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-blue-50 text-blue-700 ring-blue-200"}`}>
                             {d.statusDosen || "Dosen Tetap"}
                           </span>
                         </td>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Search, Filter, Users, ArrowLeft, Plus, Trash2, Download, Upload, KeyRound, FileDown } from "lucide-react";
+import { CheckCircle2, Search, Filter, Users, ArrowLeft, Plus, Trash2, Download, Upload, KeyRound, FileDown, ChevronDown } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 
 export default function ViewMasterData() {
@@ -73,13 +73,14 @@ export default function ViewMasterData() {
                     id="filter-angkatan-master"
                     value={masterAngkatanFilter}
                     onChange={(e) => setMasterAngkatanFilter(e.target.value)}
-                    className="h-10 pl-9 pr-8 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-700 outline-none cursor-pointer focus:border-[#06125C] focus:ring-2 focus:ring-[#06125C]/10 transition"
+                    className="appearance-none h-10 pl-9 pr-9 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-700 outline-none cursor-pointer focus:border-[#06125C] focus:ring-2 focus:ring-[#06125C]/10 transition"
                   >
                     <option value="Semua Angkatan">Semua Angkatan</option>
                     {uniqueAngkatan.map(a => (
                       <option key={a as string} value={a as string}>Angkatan {a}</option>
                     ))}
                   </select>
+                  <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
               )}
             </div>

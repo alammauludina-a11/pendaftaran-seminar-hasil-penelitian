@@ -1170,13 +1170,12 @@ export function useAdminDashboard() {
       doc.save(`User_Mahasiswa_Angkatan_${angkatan}.pdf`.replace(/\s+/g, '_'));
     } else {
       plainTable(['User Dosen Seminar Mahasiswa Program Studi AKN', 'Sekolah Vokasi IPB University'], {
-        head: [['No', 'Nama Dosen', 'Status', 'Username', 'Password']],
-        body: currentMasterData.map((d, i) => [i + 1, d.name, d.statusDosen || 'Dosen Tetap', ...akun(d)]),
+        head: [['No', 'Nama Dosen', 'Username', 'Password']],
+        body: currentMasterData.map((d, i) => [i + 1, d.name, ...akun(d)]),
         columnStyles: {
           0: { cellWidth: 10, halign: 'center' },
-          2: { cellWidth: 34 },
-          3: { cellWidth: 30 },
-          4: { cellWidth: 30 },
+          2: { cellWidth: 36 },
+          3: { cellWidth: 36 },
         },
       });
       doc.save('User_Dosen.pdf');

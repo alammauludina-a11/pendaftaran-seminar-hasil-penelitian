@@ -156,7 +156,6 @@ export default function ViewMasterData() {
                   <th className="p-4">No</th>
                   {activeMasterTab === "mahasiswa" && renderMasterSortableHeader("NIM", "nim_nip")}
                   {renderMasterSortableHeader(activeMasterTab === "dosen" ? "Nama Dosen" : "Nama Lengkap", "name")}
-                  {activeMasterTab === "dosen" && renderMasterSortableHeader("Status", "statusDosen", "center")}
                   {activeMasterTab === "mahasiswa" && renderMasterSortableHeader("Angkatan", "angkatan")}
                   {activeMasterTab === "mahasiswa" && renderMasterSortableHeader("Program Studi", "prodi")}
                   {renderMasterSortableHeader("Akun Login", "account")}
@@ -236,11 +235,6 @@ export default function ViewMasterData() {
                     </td>
                     <td className="p-4 text-slate-500">{i + 1}</td>
                     <td className="p-4 font-semibold text-slate-800">{d.name}</td>
-                        <td className="p-4 text-center">
-                          <span className={`inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold ring-1 ring-inset ${d.statusDosen === "Dosen Praktisi/Luar" ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-blue-50 text-blue-700 ring-blue-200"}`}>
-                            {d.statusDosen || "Dosen Tetap"}
-                          </span>
-                        </td>
                     <td className="p-4">
                       {d.account ? (
                         <div className="flex flex-col gap-1">

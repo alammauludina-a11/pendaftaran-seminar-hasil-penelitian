@@ -21,6 +21,18 @@ export function useAdminDashboard() {
     router.push("/");
   };
 
+  // The session can end while the page stays open (expired, or revoked by a password change elsewhere).
+  // The API then answers 401: send the admin to the login page instead of showing empty tables.
+  const sesiHabisRef = useRef(false);
+  const handleSesiHabis = async () => {
+    if (sesiHabisRef.current) return;
+    sesiHabisRef.current = true;
+    await authClient.signOut().catch(() => {}); // clears the stale session cookie
+    document.cookie = "user-role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    alert("Sesi login Anda sudah berakhir. Silakan login kembali.");
+    window.location.replace("/login/admin");
+  };
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,7 +187,13 @@ export function useAdminDashboard() {
       // (e.g. the periode list) is not blocked by slower endpoints.
       const load = (url: string, apply: (data: any) => void) =>
         fetch(url)
-          .then((res) => res.json())
+          .then((res) => {
+            if (res.status === 401) {
+              handleSesiHabis();
+              throw new Error("Unauthorized");
+            }
+            return res.json();
+          })
           .then(apply)
           .catch((e) => console.error(url, e));
 

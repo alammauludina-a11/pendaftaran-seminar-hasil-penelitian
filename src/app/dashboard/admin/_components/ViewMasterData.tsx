@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Search, Filter, Users, ArrowLeft, Plus } from "lucide-react";
+import { CheckCircle2, Search, Filter, Users, ArrowLeft, Plus, Trash2, Download, Upload, KeyRound, FileDown } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 
 export default function ViewMasterData() {
@@ -11,7 +11,7 @@ export default function ViewMasterData() {
     masterAngkatanFilter, setMasterAngkatanFilter, setShowAddDataModal, handleGenerateAkunMahasiswa,
     handleGenerateAkunDosen, handleGenerateAkunAdmin, handleGenerateSemuaAkun, handleEditMasterData,
     handleDeleteMasterData, handleBulkDeleteMasterData, uniqueAngkatan, currentMasterData,
-    renderMasterSortableHeader, handleSelectAllMaster, toggleSelectMaster, isAdminUtama,
+    renderMasterSortableHeader, handleSelectAllMaster, handleExportMasterPDF, toggleSelectMaster, isAdminUtama,
   } = useAdmin();
 
   return (
@@ -54,33 +54,25 @@ export default function ViewMasterData() {
         </div>
 
         <div className="p-6">
-          <div className="flex justify-between items-center gap-4 mb-6 overflow-x-auto w-full pb-2">
-            <div className="relative shrink-0">
-              <Search size={18} className="absolute left-3 top-3 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Cari nama atau NIM..."
-                value={masterSearch}
-                onChange={(e) => setMasterSearch(e.target.value)}
-                className="pl-10 pr-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-sm w-64 outline-none"
-              />
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              {selectedMasterIds.length > 0 && (
-                <button
-                  onClick={handleBulkDeleteMasterData}
-                  className="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2.5 px-4 rounded-xl flex items-center gap-2 transition-all border border-red-200"
-                >
-                  Hapus Terpilih ({selectedMasterIds.length})
-                </button>
-              )}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder={activeMasterTab === "mahasiswa" ? "Cari nama atau NIM..." : "Cari nama..."}
+                  value={masterSearch}
+                  onChange={(e) => setMasterSearch(e.target.value)}
+                  className="h-10 w-52 pl-9 pr-3 bg-white rounded-xl border border-slate-200 text-sm text-slate-700 outline-none focus:border-[#06125C] focus:ring-2 focus:ring-[#06125C]/10 transition"
+                />
+              </div>
               {activeMasterTab === "mahasiswa" && (
-                <div className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-                  <Filter size={16} className="text-slate-400" />
+                <div className="relative">
+                  <Filter size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                   <select
                     value={masterAngkatanFilter}
                     onChange={(e) => setMasterAngkatanFilter(e.target.value)}
-                    className="bg-transparent text-sm outline-none text-slate-700 font-medium"
+                    className="h-10 pl-9 pr-8 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-700 outline-none cursor-pointer focus:border-[#06125C] focus:ring-2 focus:ring-[#06125C]/10 transition"
                   >
                     <option value="Semua Angkatan">Semua Angkatan</option>
                     {uniqueAngkatan.map(a => (
@@ -89,66 +81,61 @@ export default function ViewMasterData() {
                   </select>
                 </div>
               )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedMasterIds.length > 0 && (
+                <button
+                  onClick={handleBulkDeleteMasterData}
+                  className="h-10 px-4 rounded-xl border border-red-200 bg-red-50 text-sm font-semibold text-red-600 inline-flex items-center gap-2 hover:bg-red-100 transition-colors"
+                >
+                  <Trash2 size={16} /> Hapus Terpilih ({selectedMasterIds.length})
+                </button>
+              )}
+              {(activeMasterTab === "mahasiswa" || activeMasterTab === "dosen") && (
+                <>
+                  <input
+                    type="file"
+                    accept=".xlsx, .xls"
+                    ref={activeMasterTab === "mahasiswa" ? fileInputRef : fileInputDosenRef}
+                    onChange={activeMasterTab === "mahasiswa" ? handleImportExcel : handleImportExcelDosen}
+                    className="hidden"
+                    id={`import-excel-${activeMasterTab}`}
+                  />
+                  <button
+                    onClick={activeMasterTab === "mahasiswa" ? handleDownloadTemplate : handleDownloadTemplateDosen}
+                    className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 inline-flex items-center gap-2 hover:bg-slate-50 transition-colors"
+                  >
+                    <Download size={16} className="text-slate-500" /> Template
+                  </button>
+                  <button
+                    onClick={() => document.getElementById(`import-excel-${activeMasterTab}`)?.click()}
+                    className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 inline-flex items-center gap-2 hover:bg-slate-50 transition-colors"
+                  >
+                    <Upload size={16} className="text-slate-500" /> Import Excel
+                  </button>
+                </>
+              )}
+              {(activeMasterTab === "mahasiswa" || activeMasterTab === "admin") && (
+                <button
+                  onClick={handleExportMasterPDF}
+                  className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 inline-flex items-center gap-2 hover:bg-slate-50 transition-colors"
+                >
+                  <FileDown size={16} className="text-slate-500" /> Unduh PDF
+                </button>
+              )}
               <button
                 onClick={handleGenerateSemuaAkun}
-                className="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-indigo-100 border border-indigo-100 transition-colors"
+                className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 inline-flex items-center gap-2 hover:bg-slate-50 transition-colors"
               >
-                Generate Semua Akun
+                <KeyRound size={16} className="text-slate-500" /> Generate Semua Akun
               </button>
               <button
                 onClick={() => setShowAddDataModal(true)}
-                className="bg-[#06125C] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-[#06125C]/90"
+                className="h-10 px-4 rounded-xl bg-[#06125C] text-sm font-semibold text-white inline-flex items-center gap-2 hover:bg-[#06125C]/90 transition-colors"
               >
                 <Plus size={16} /> Tambah Data
               </button>
-              {activeMasterTab === "mahasiswa" && (
-                <>
-                  <input
-                    type="file"
-                    accept=".xlsx, .xls"
-                    ref={fileInputRef}
-                    onChange={handleImportExcel}
-                    className="hidden"
-                    id="import-excel-mahasiswa"
-                  />
-                  <button
-                    onClick={handleDownloadTemplate}
-                    className="text-[#06125C] underline px-4 py-2 text-sm font-medium hover:text-[#06125C]/80"
-                  >
-                    Download Template
-                  </button>
-                  <button
-                    onClick={() => document.getElementById('import-excel-mahasiswa')?.click()}
-                    className="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-emerald-100 border border-emerald-100 transition-colors"
-                  >
-                    Import Excel
-                  </button>
-                </>
-              )}
-              {activeMasterTab === "dosen" && (
-                <>
-                  <input
-                    type="file"
-                    accept=".xlsx, .xls"
-                    ref={fileInputDosenRef}
-                    onChange={handleImportExcelDosen}
-                    className="hidden"
-                    id="import-excel-dosen"
-                  />
-                  <button
-                    onClick={handleDownloadTemplateDosen}
-                    className="text-[#06125C] underline px-4 py-2 text-sm font-medium hover:text-[#06125C]/80"
-                  >
-                    Download Template
-                  </button>
-                  <button
-                    onClick={() => document.getElementById('import-excel-dosen')?.click()}
-                    className="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-emerald-100 border border-emerald-100 transition-colors"
-                  >
-                    Import Excel
-                  </button>
-                </>
-              )}
             </div>
           </div>
 

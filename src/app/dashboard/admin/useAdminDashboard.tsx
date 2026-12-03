@@ -1118,6 +1118,54 @@ export function useAdminDashboard() {
     return order === 'asc' ? (valA > valB ? 1 : -1) : (valB > valA ? 1 : -1);
   });
 
+  // Downloads what the Data Mahasiswa / Data Admin table shows now (search, angkatan filter and sort applied)
+  const handleExportMasterPDF = () => {
+    if (activeMasterTab !== "mahasiswa" && activeMasterTab !== "admin") return;
+    if (currentMasterData.length === 0) {
+      alert("Tidak ada data untuk diunduh.");
+      return;
+    }
+
+    const akun = (row: { account?: { username?: string; password?: string; isPasswordChanged?: boolean } | null }): [string, string] => {
+      if (!row.account) return ["-", "Belum dibuat"];
+      return [row.account.username || "-", row.account.isPasswordChanged ? "(telah diubah)" : (row.account.password || "-")];
+    };
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+    if (activeMasterTab === "mahasiswa") {
+      const angkatanText = masterAngkatanFilter === "Semua Angkatan" ? "Semua Angkatan" : formatAngkatan(masterAngkatanFilter);
+      const startY = drawPdfHeader(doc, 'Data Mahasiswa', [
+        angkatanText,
+        `Jumlah mahasiswa: ${currentMasterData.length}`,
+      ]);
+      autoTable(doc, pdfTableOptions(doc, startY, {
+        head: [['No', 'NIM', 'Nama Lengkap', 'Angkatan', 'Program Studi', 'Username', 'Password']],
+        body: currentMasterData.map((m, i) => [i + 1, m.nim, m.name, m.angkatan || '-', m.prodi || '-', ...akun(m)]),
+        columnStyles: {
+          0: { cellWidth: 10, halign: 'center' },
+          1: { cellWidth: 25 },
+          3: { cellWidth: 18, halign: 'center' },
+          4: { cellWidth: 23 },
+          5: { cellWidth: 26 },
+          6: { cellWidth: 26 },
+        },
+      }));
+      doc.save(`Data_Mahasiswa_${angkatanText}.pdf`.replace(/\s+/g, '_'));
+    } else {
+      const startY = drawPdfHeader(doc, 'Data Admin', [`Jumlah admin: ${currentMasterData.length}`]);
+      autoTable(doc, pdfTableOptions(doc, startY, {
+        head: [['No', 'Nama Lengkap', 'Username', 'Password']],
+        body: currentMasterData.map((a, i) => [i + 1, a.name, ...akun(a)]),
+        columnStyles: {
+          0: { cellWidth: 12, halign: 'center' },
+          2: { cellWidth: 40 },
+          3: { cellWidth: 40 },
+        },
+      }));
+      doc.save('Data_Admin.pdf');
+    }
+  };
+
   const handleMasterSort = (key: string) => {
     let order: 'asc' | 'desc' = 'asc';
     if (masterSort && masterSort.key === key && masterSort.order === 'asc') {
@@ -1301,6 +1349,7 @@ export function useAdminDashboard() {
     handleCreateNewPeriode,
     rawCurrentMasterData,
     currentMasterData,
+    handleExportMasterPDF,
     handleMasterSort,
     renderMasterSortableHeader,
     handleSelectAllMaster,

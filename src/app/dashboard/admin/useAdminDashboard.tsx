@@ -5,7 +5,7 @@ import { authClient, useSession } from "@/lib/auth-client";
 import { isAdminUtama as cekAdminUtama } from "@/lib/admin-utama";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import autoTable, { type UserOptions } from "jspdf-autotable";
 import { drawPdfHeader, pdfTableOptions, formatAngkatan } from "@/lib/pdf-layout";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import type { PeriodeData, MahasiswaData, DosenData } from "./admin-types";
@@ -1118,9 +1118,15 @@ export function useAdminDashboard() {
     return order === 'asc' ? (valA > valB ? 1 : -1) : (valB > valA ? 1 : -1);
   });
 
-  // Downloads what the Data Mahasiswa / Data Admin table shows now (search, angkatan filter and sort applied)
+  // Downloads what the Data Mahasiswa / Data Dosen table shows now (search, angkatan filter and sort applied),
+  // in a plain print style: Times New Roman, bold centered title, black grid with only the header row in bold
   const handleExportMasterPDF = () => {
-    if (activeMasterTab !== "mahasiswa" && activeMasterTab !== "admin") return;
+    if (activeMasterTab !== "mahasiswa" && activeMasterTab !== "dosen") return;
+    if (activeMasterTab === "mahasiswa" && masterAngkatanFilter === "Semua Angkatan") {
+      alert("Pilih angkatan terlebih dahulu pada filter angkatan, lalu tekan Unduh PDF.");
+      document.getElementById("filter-angkatan-master")?.focus();
+      return;
+    }
     if (currentMasterData.length === 0) {
       alert("Tidak ada data untuk diunduh.");
       return;
@@ -1131,38 +1137,49 @@ export function useAdminDashboard() {
       return [row.account.username || "-", row.account.isPasswordChanged ? "(telah diubah)" : (row.account.password || "-")];
     };
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const plainTable = (titleLines: string[], options: UserOptions) => {
+      doc.setFont('times', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(0, 0, 0);
+      titleLines.forEach((line, i) => doc.text(line, pageWidth / 2, 16 + i * 6.5, { align: 'center' }));
+      autoTable(doc, {
+        startY: 16 + titleLines.length * 6.5 + 1,
+        margin: { left: 12, right: 12, bottom: 14 },
+        theme: 'grid',
+        styles: { font: 'times', fontSize: 10, cellPadding: 1.8, valign: 'top', overflow: 'linebreak', textColor: 0, lineColor: 0, lineWidth: 0.2, fillColor: false },
+        headStyles: { font: 'times', fontStyle: 'bold', fillColor: false, textColor: 0, halign: 'center', valign: 'middle' },
+        ...options,
+      });
+    };
 
     if (activeMasterTab === "mahasiswa") {
-      const angkatanText = masterAngkatanFilter === "Semua Angkatan" ? "Semua Angkatan" : formatAngkatan(masterAngkatanFilter);
-      const startY = drawPdfHeader(doc, 'Data Mahasiswa', [
-        angkatanText,
-        `Jumlah mahasiswa: ${currentMasterData.length}`,
-      ]);
-      autoTable(doc, pdfTableOptions(doc, startY, {
+      const angkatan = String(masterAngkatanFilter).replace(/^angkatan\s*/i, '').trim();
+      plainTable(['User Mahasiswa Seminar Mahasiswa Program Studi AKN', `Angkatan ${angkatan}`], {
         head: [['No', 'NIM', 'Nama Lengkap', 'Angkatan', 'Program Studi', 'Username', 'Password']],
         body: currentMasterData.map((m, i) => [i + 1, m.nim, m.name, m.angkatan || '-', m.prodi || '-', ...akun(m)]),
         columnStyles: {
           0: { cellWidth: 10, halign: 'center' },
           1: { cellWidth: 25 },
-          3: { cellWidth: 18, halign: 'center' },
+          3: { cellWidth: 21, halign: 'center' },
           4: { cellWidth: 23 },
           5: { cellWidth: 26 },
           6: { cellWidth: 26 },
         },
-      }));
-      doc.save(`Data_Mahasiswa_${angkatanText}.pdf`.replace(/\s+/g, '_'));
+      });
+      doc.save(`User_Mahasiswa_Angkatan_${angkatan}.pdf`.replace(/\s+/g, '_'));
     } else {
-      const startY = drawPdfHeader(doc, 'Data Admin', [`Jumlah admin: ${currentMasterData.length}`]);
-      autoTable(doc, pdfTableOptions(doc, startY, {
-        head: [['No', 'Nama Lengkap', 'Username', 'Password']],
-        body: currentMasterData.map((a, i) => [i + 1, a.name, ...akun(a)]),
+      plainTable(['User Dosen Seminar Mahasiswa Program Studi AKN'], {
+        head: [['No', 'Nama Dosen', 'Status', 'Username', 'Password']],
+        body: currentMasterData.map((d, i) => [i + 1, d.name, d.statusDosen || 'Dosen Tetap', ...akun(d)]),
         columnStyles: {
-          0: { cellWidth: 12, halign: 'center' },
-          2: { cellWidth: 40 },
-          3: { cellWidth: 40 },
+          0: { cellWidth: 10, halign: 'center' },
+          2: { cellWidth: 34 },
+          3: { cellWidth: 30 },
+          4: { cellWidth: 30 },
         },
-      }));
-      doc.save('Data_Admin.pdf');
+      });
+      doc.save('User_Dosen.pdf');
     }
   };
 

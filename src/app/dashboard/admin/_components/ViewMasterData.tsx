@@ -70,6 +70,7 @@ export default function ViewMasterData() {
                 <div className="relative">
                   <Filter size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                   <select
+                    id="filter-angkatan-master"
                     value={masterAngkatanFilter}
                     onChange={(e) => setMasterAngkatanFilter(e.target.value)}
                     className="h-10 pl-9 pr-8 bg-white rounded-xl border border-slate-200 text-sm font-medium text-slate-700 outline-none cursor-pointer focus:border-[#06125C] focus:ring-2 focus:ring-[#06125C]/10 transition"
@@ -116,7 +117,7 @@ export default function ViewMasterData() {
                   </button>
                 </>
               )}
-              {(activeMasterTab === "mahasiswa" || activeMasterTab === "admin") && (
+              {(activeMasterTab === "mahasiswa" || activeMasterTab === "dosen") && (
                 <button
                   onClick={handleExportMasterPDF}
                   className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 inline-flex items-center gap-2 hover:bg-slate-50 transition-colors"

@@ -1,5 +1,5 @@
 import { db } from "../../../../db";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdminUtama } from "@/lib/admin-auth";
 import { users, loginLog, loginGagal, periode, pengumuman, pendaftaran } from "../../../../db/schema";
 import { labelPerangkat } from "@/lib/user-agent";
 import { eq } from "drizzle-orm";
@@ -30,7 +30,7 @@ const wibDay = (d: Date) => new Date(d.getTime() + WIB_OFFSET_MS).toISOString().
 
 export async function GET() {
   try {
-    const denied = await requireAdmin();
+    const denied = await requireAdminUtama();
     if (denied) return denied;
 
     const [allUsers, logs, periodes, pengumumanRows, pendaftarRows, gagalRows] = await Promise.all([

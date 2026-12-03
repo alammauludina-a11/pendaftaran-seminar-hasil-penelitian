@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, desc, eq, gte, like, lt, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { logAktivitas } from "@/db/schema";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdminUtama } from "@/lib/admin-auth";
 
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 const KATEGORI = ["verifikasi", "jadwal", "kelas", "periode", "master"] as const;
@@ -16,7 +16,7 @@ function awalHariWib(day: string | null): Date | null {
 
 export async function GET(request: Request) {
   try {
-    const denied = await requireAdmin();
+    const denied = await requireAdminUtama();
     if (denied) return denied;
 
     const params = new URL(request.url).searchParams;

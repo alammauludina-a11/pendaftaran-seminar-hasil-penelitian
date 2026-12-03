@@ -18,10 +18,15 @@ import NotifikasiAdmin from "./_components/NotifikasiAdmin";
 import ModalUbahPassword from "./_components/ModalUbahPassword";
 import { AdminContext } from "./AdminContext";
 import { useAdminDashboard } from "./useAdminDashboard";
+import { useSession } from "@/lib/auth-client";
+import { isAdminUtama } from "@/lib/admin-utama";
 
 export default function AdminDashboard() {
   const admin = useAdminDashboard();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  // Analisis Log (login and activity logs) is only for the first admin
+  const { data: sessionData } = useSession();
+  const bolehLihatLog = isAdminUtama(sessionData?.user as { role?: string; username?: string | null } | undefined);
   const {
     handleLogout, currentView, setCurrentView, setActivePeriodeId, isMobileMenuOpen, setIsMobileMenuOpen,
     selectedPendaftar, isVerifikasiModalOpen, showDeleteModal, showAddDataModal, activePeriode,
@@ -40,8 +45,10 @@ export default function AdminDashboard() {
                   onClick={() => { setCurrentView("master"); setActivePeriodeId(null); }} />
                 <HeaderTombol ikon={Sparkles} label="Analisis" berbingkai aktif={currentView === "analisis"} labelDari="md"
                   onClick={() => { setCurrentView("analisis"); setActivePeriodeId(null); }} />
-                <HeaderTombol ikon={ScrollText} label="Analisis Log" berbingkai aktif={currentView === "analisis_log"} labelDari="md"
-                  onClick={() => { setCurrentView("analisis_log"); setActivePeriodeId(null); }} />
+                {bolehLihatLog && (
+                  <HeaderTombol ikon={ScrollText} label="Analisis Log" berbingkai aktif={currentView === "analisis_log"} labelDari="md"
+                    onClick={() => { setCurrentView("analisis_log"); setActivePeriodeId(null); }} />
+                )}
               </div>
 
               <HeaderPemisah />
@@ -82,13 +89,15 @@ export default function AdminDashboard() {
                 <Sparkles size={18} className="text-white" />
                 <span className="text-white font-medium">Analisis</span>
               </button>
-              <button
-                onClick={() => { setCurrentView("analisis_log"); setActivePeriodeId(null); setIsMobileMenuOpen(false); }}
-                className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors w-full ${currentView === "analisis_log" ? "bg-white/20" : "bg-white/10 hover:bg-white/20"}`}
-              >
-                <ScrollText size={18} className="text-white" />
-                <span className="text-white font-medium">Analisis Log</span>
-              </button>
+              {bolehLihatLog && (
+                <button
+                  onClick={() => { setCurrentView("analisis_log"); setActivePeriodeId(null); setIsMobileMenuOpen(false); }}
+                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors w-full ${currentView === "analisis_log" ? "bg-white/20" : "bg-white/10 hover:bg-white/20"}`}
+                >
+                  <ScrollText size={18} className="text-white" />
+                  <span className="text-white font-medium">Analisis Log</span>
+                </button>
+              )}
             </div>
           )}
         </nav>
@@ -106,7 +115,7 @@ export default function AdminDashboard() {
           )}
 
           {/* VIEW 6: ANALISIS LOG */}
-          {currentView === "analisis_log" && (
+          {currentView === "analisis_log" && bolehLihatLog && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               <AnalisisLog onBack={() => setCurrentView("visual_awal")} />
             </div>

@@ -1155,7 +1155,7 @@ export function useAdminDashboard() {
 
     if (activeMasterTab === "mahasiswa") {
       const angkatan = String(masterAngkatanFilter).replace(/^angkatan\s*/i, '').trim();
-      plainTable(['User Mahasiswa Seminar Mahasiswa Program Studi AKN', `Angkatan ${angkatan}`], {
+      plainTable(['User Mahasiswa Seminar Mahasiswa Program Studi AKN', 'Sekolah Vokasi IPB University', `Angkatan ${angkatan}`], {
         head: [['No', 'NIM', 'Nama Lengkap', 'Angkatan', 'Program Studi', 'Username', 'Password']],
         body: currentMasterData.map((m, i) => [i + 1, m.nim, m.name, m.angkatan || '-', m.prodi || '-', ...akun(m)]),
         columnStyles: {
@@ -1169,7 +1169,7 @@ export function useAdminDashboard() {
       });
       doc.save(`User_Mahasiswa_Angkatan_${angkatan}.pdf`.replace(/\s+/g, '_'));
     } else {
-      plainTable(['User Dosen Seminar Mahasiswa Program Studi AKN'], {
+      plainTable(['User Dosen Seminar Mahasiswa Program Studi AKN', 'Sekolah Vokasi IPB University'], {
         head: [['No', 'Nama Dosen', 'Status', 'Username', 'Password']],
         body: currentMasterData.map((d, i) => [i + 1, d.name, d.statusDosen || 'Dosen Tetap', ...akun(d)]),
         columnStyles: {

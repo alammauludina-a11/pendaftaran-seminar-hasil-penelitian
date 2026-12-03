@@ -44,7 +44,6 @@ export default function ModalTambahData() {
               };
             } else if (activeMasterTab === "dosen") {
               body = {
-                nip: addForm.nim_nip,
                 name: addForm.name,
                 prodi: addForm.prodi,
                 jabatan: addForm.status_jabatan,
@@ -94,18 +93,16 @@ export default function ModalTambahData() {
           }
         }} className="p-6 space-y-4">
 
-          {activeMasterTab !== "admin" && (
+          {activeMasterTab === "mahasiswa" && (
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                {activeMasterTab === "mahasiswa" ? "NIM" : "NIP / NPI"}
-              </label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">NIM</label>
               <input
                 required
                 type="text"
                 value={addForm.nim_nip}
                 onChange={(e) => setAddForm({ ...addForm, nim_nip: e.target.value })}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#06125C]/20 outline-none text-sm transition-all"
-                placeholder={activeMasterTab === "mahasiswa" ? "Masukkan NIM..." : "Masukkan NIP..."}
+                placeholder="Masukkan NIM..."
               />
             </div>
           )}

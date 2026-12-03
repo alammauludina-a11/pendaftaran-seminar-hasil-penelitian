@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { db, transaksi } from "@/db";
 import { users, pendaftaran } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
+import { kunciNamaDosen } from "@/lib/kode-dosen";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { catatAktivitas, labelUsers } from "@/lib/audit";
@@ -43,10 +44,18 @@ export async function PUT(
 
     const { id } = await params;
     const body = await request.json();
-    const { nip, name, prodi, jabatan, statusDosen } = body;
+    const { prodi, jabatan, statusDosen } = body;
+    const name = String(body.name ?? "").trim();
+    // NIP/NPI is no longer shown or asked; it is only changed when a caller still sends one
+    const nip = String(body.nip ?? "").trim() || undefined;
 
-    if (!nip || !name) {
-      return NextResponse.json({ error: "NIP dan Nama wajib diisi." }, { status: 400 });
+    if (!name) {
+      return NextResponse.json({ error: "Nama wajib diisi." }, { status: 400 });
+    }
+
+    const dosenLain = await db.select({ nama: users.nama }).from(users).where(and(eq(users.role, "dosen"), ne(users.id, id)));
+    if (dosenLain.some((d) => d.nama && kunciNamaDosen(d.nama) === kunciNamaDosen(name))) {
+      return NextResponse.json({ error: "Dosen lain dengan nama ini sudah terdaftar." }, { status: 409 });
     }
 
     // The dospem names stored on registrations are a display copy: rename them together with the dosen
@@ -73,13 +82,13 @@ export async function PUT(
       return NextResponse.json({ error: "Data dosen tidak ditemukan." }, { status: 404 });
     }
 
-    catatAktivitas({ kategori: "master", aksi: "master.ubah", deskripsi: `Mengubah data dosen ${name} (${nip})`, targetTipe: "dosen", targetId: id });
+    catatAktivitas({ kategori: "master", aksi: "master.ubah", deskripsi: `Mengubah data dosen ${name}`, targetTipe: "dosen", targetId: id });
 
     return NextResponse.json({
       message: "Data dosen berhasil diubah.",
       dosen: {
         id: updated[0].id,
-        nip: updated[0].nipNim,
+        nip: updated[0].nipNim, // internal only (test-account check), never shown
         name: updated[0].nama,
         prodi: updated[0].prodi,
         jabatan: updated[0].jabatan,
@@ -89,7 +98,7 @@ export async function PUT(
   } catch (error: any) {
     console.error(error);
     if (error.message?.includes("UNIQUE")) {
-      return NextResponse.json({ error: "NIP sudah terdaftar untuk pengguna lain." }, { status: 409 });
+      return NextResponse.json({ error: "Data dosen sudah terdaftar untuk pengguna lain." }, { status: 409 });
     }
     return NextResponse.json({ error: "Gagal mengubah data dosen." }, { status: 500 });
   }

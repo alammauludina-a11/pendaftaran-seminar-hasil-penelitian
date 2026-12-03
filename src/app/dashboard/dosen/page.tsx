@@ -83,7 +83,6 @@ export default function DosenDashboard() {
    const { data: sessionData } = useSession();
    const dosenUser = {
       nama: (sessionData?.user as any)?.nama || sessionData?.user?.name || "Dosen",
-      nip: (sessionData?.user as any)?.nipNim || "-",
    };
 
    const [activeTab, setActiveTab] = useState<"beranda" | "bimbingan">("beranda");
@@ -372,7 +371,7 @@ export default function DosenDashboard() {
                         {periodeOptions}
                      </select>
                   )}
-                  <HeaderIdentitas nama={dosenUser.nama} keterangan={`NIP: ${dosenUser.nip}`} />
+                  <HeaderIdentitas nama={dosenUser.nama} keterangan="Dosen" />
                   <div className="hidden sm:flex h-10 w-10 rounded-full bg-amber-500 items-center justify-center text-white text-sm font-bold border-2 border-white shrink-0 mx-1">
                      {dosenUser.nama.split(' ').slice(0, 2).map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)}
                   </div>

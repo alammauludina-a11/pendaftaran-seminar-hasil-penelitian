@@ -33,11 +33,11 @@ async function namaMahasiswa(pendaftaranIds: number[]): Promise<string> {
   return pendaftaranIds.length > 3 ? `${names} +${pendaftaranIds.length - 3} lainnya` : names || "-";
 }
 
-/** Look up "Nama (NIP/NIM)" for users before they are changed or deleted. */
+/** Look up "Nama (NIM)" for users before they are changed or deleted (dosen and admin: name only). */
 export async function labelUsers(ids: string[]): Promise<string> {
   if (ids.length === 0) return "-";
-  const rows = await db.select({ nama: users.nama, nim: users.nipNim }).from(users).where(inArray(users.id, ids.slice(0, 3)));
-  const names = rows.map(r => `${r.nama} (${r.nim})`).join(", ");
+  const rows = await db.select({ nama: users.nama, nim: users.nipNim, role: users.role }).from(users).where(inArray(users.id, ids.slice(0, 3)));
+  const names = rows.map(r => r.role === "mahasiswa" ? `${r.nama} (${r.nim})` : r.nama).join(", ");
   return ids.length > 3 ? `${names} +${ids.length - 3} lainnya` : names || "-";
 }
 

@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       updatedAt: new Date(),
     });
 
-    catatAktivitas({ kategori: "master", aksi: "master.buat_akun", deskripsi: `Membuat akun login untuk dosen ${userRecord.nama} (${userRecord.nipNim})`, targetTipe: "dosen", targetId: userRecord.id });
+    catatAktivitas({ kategori: "master", aksi: "master.buat_akun", deskripsi: `Membuat akun login untuk dosen ${userRecord.nama}`, targetTipe: "dosen", targetId: userRecord.id });
 
     return NextResponse.json({ success: true, username: generatedUsername, password }, { status: 200 });
   } catch (error: any) {

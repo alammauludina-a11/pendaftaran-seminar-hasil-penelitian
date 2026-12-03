@@ -33,7 +33,7 @@ export default function LogDetailPengguna({ users }: { users: UserLogin[] }) {
     };
     const result = users
       .filter(u => role === "semua" || u.role === role)
-      .filter(u => u.nama.toLowerCase().includes(q) || u.nipNim.toLowerCase().includes(q))
+      .filter(u => u.nama.toLowerCase().includes(q) || (u.role === "mahasiswa" && u.nipNim.toLowerCase().includes(q)))
       .map(u => {
         const history = adaRentang ? u.history.filter(h => inRange(h.waktu)) : u.history;
         return { ...u, loginCount: history.length, lastLogin: history[0]?.waktu ?? null };
@@ -73,7 +73,7 @@ export default function LogDetailPengguna({ users }: { users: UserLogin[] }) {
           <h3 className="text-lg font-bold text-slate-800">Detail Log Pengguna</h3>
           <input
             type="text"
-            placeholder="Cari nama atau NIP/NIM..."
+            placeholder="Cari nama atau NIM..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 md:min-w-[250px]"
@@ -118,7 +118,7 @@ export default function LogDetailPengguna({ users }: { users: UserLogin[] }) {
                 <tr key={u.id} onClick={() => setSelected(users.find(x => x.id === u.id) ?? null)} className="hover:bg-indigo-50/50 cursor-pointer transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-bold text-slate-800">{u.nama}</div>
-                    <div className="text-xs text-slate-500">{u.nipNim}</div>
+                    {u.role === "mahasiswa" && <div className="text-xs text-slate-500">{u.nipNim}</div>}
                   </td>
                   <td className="px-6 py-4">
                     <span className={`px-2.5 py-1 text-[11px] font-bold rounded-md uppercase tracking-wider ${ROLE_BADGE[u.role] ?? ROLE_BADGE.admin}`}>{u.role}</span>

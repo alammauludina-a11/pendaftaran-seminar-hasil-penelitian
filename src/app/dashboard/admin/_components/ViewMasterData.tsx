@@ -57,7 +57,7 @@ export default function ViewMasterData() {
               <Search size={18} className="absolute left-3 top-3 text-slate-400" />
               <input
                 type="text"
-                placeholder="Cari nama, NIM/NPM, atau NIP..."
+                placeholder="Cari nama atau NIM..."
                 value={masterSearch}
                 onChange={(e) => setMasterSearch(e.target.value)}
                 className="pl-10 pr-4 py-2 bg-slate-50 rounded-xl border border-slate-200 text-sm w-64 outline-none"
@@ -163,7 +163,7 @@ export default function ViewMasterData() {
                     />
                   </th>
                   <th className="p-4">No</th>
-                  {activeMasterTab !== "admin" && renderMasterSortableHeader(activeMasterTab === "mahasiswa" ? "NIM" : "NIP/NPI", "nim_nip")}
+                  {activeMasterTab === "mahasiswa" && renderMasterSortableHeader("NIM", "nim_nip")}
                   {renderMasterSortableHeader(activeMasterTab === "dosen" ? "Nama Dosen" : "Nama Lengkap", "name")}
                   {activeMasterTab === "dosen" && renderMasterSortableHeader("Status", "statusDosen", "center")}
                   {activeMasterTab === "mahasiswa" && renderMasterSortableHeader("Angkatan", "angkatan")}
@@ -244,7 +244,6 @@ export default function ViewMasterData() {
                       />
                     </td>
                     <td className="p-4 text-slate-500">{i + 1}</td>
-                    <td className="p-4 font-medium text-slate-800">{d.nip}</td>
                     <td className="p-4 font-semibold text-slate-800">{d.name}</td>
                         <td className="p-4 text-center">
                           <span className={`px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm ${d.statusDosen === "Dosen Praktisi/Luar" ? "bg-amber-100 text-amber-700 border border-amber-200" : "bg-blue-100 text-blue-700 border border-blue-200"}`}>

@@ -3,7 +3,8 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { buatKodeDosen, kunciNamaDosen } from "@/lib/kode-dosen";
 import { catatAktivitas } from "@/lib/audit";
 
 export async function POST(request: Request) {
@@ -20,24 +21,29 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Format data tidak valid atau kosong." }, { status: 400 });
     }
 
+    // NIP/NPI is no longer used: a dosen already registered (or listed twice in the file) is recognised by name
+    const dosenAda = await db.select({ nama: users.nama }).from(users).where(eq(users.role, "dosen"));
+    const namaTerpakai = new Set(dosenAda.map((d) => kunciNamaDosen(d.nama ?? "")));
+
     const newUsers = [];
     for (const dosen of dosenList) {
-      const nip = dosen.nip || dosen.NIP || dosen["NIP/NPI"] || dosen["Nip/Npi"];
-      const name = dosen.nama || dosen.Nama || dosen["Nama Dosen"] || dosen["nama dosen"] || dosen["nama"];
+      const name = String(dosen.nama || dosen.Nama || dosen["Nama Dosen"] || dosen["nama dosen"] || dosen["NAMA DOSEN"] || "").trim();
+      if (!name) continue;
 
-      if (!nip || !name) {
-        continue;
-      }
+      const kunci = kunciNamaDosen(name);
+      if (namaTerpakai.has(kunci)) continue;
+      namaTerpakai.add(kunci);
 
-      const placeholderEmail = `${String(nip).toLowerCase()}@dosen.ipb.ac.id`;
+      const nip = buatKodeDosen();
+      const placeholderEmail = `${nip.toLowerCase()}@dosen.ipb.ac.id`;
 
       newUsers.push({
         id: crypto.randomUUID(),
         email: placeholderEmail,
         role: "dosen" as const,
-        name: String(name),
-        nama: String(name),
-        nipNim: String(nip),
+        name,
+        nama: name,
+        nipNim: nip,
         prodi: "Informatika",
         jabatan: "Pengajar",
         statusAktif: "Aktif",
@@ -46,19 +52,12 @@ export async function POST(request: Request) {
     }
 
     if (newUsers.length === 0) {
-      return NextResponse.json({ error: "Tidak ada data valid yang bisa diimport." }, { status: 400 });
+      const adaNama = dosenList.some((d: Record<string, unknown>) => d.nama || d.Nama || d["Nama Dosen"] || d["nama dosen"] || d["NAMA DOSEN"]);
+      return adaNama
+        ? NextResponse.json({ error: "Semua data dosen di file tersebut sudah terdaftar." }, { status: 409 })
+        : NextResponse.json({ error: "Tidak ada data valid yang bisa diimport. Pastikan ada kolom \"Nama Dosen\"." }, { status: 400 });
     }
-    
-    const existingUsers = await db.query.users.findMany({
-      where: inArray(users.nipNim, newUsers.map(u => u.nipNim))
-    });
-    
-    const existingNips = new Set(existingUsers.map(u => u.nipNim));
-    const toInsert = newUsers.filter(u => !existingNips.has(u.nipNim));
-
-    if (toInsert.length === 0) {
-      return NextResponse.json({ error: "Semua data dosen di file tersebut sudah terdaftar." }, { status: 409 });
-    }
+    const toInsert = newUsers;
 
     const insertedUsers = await db.insert(users).values(toInsert).returning();
 

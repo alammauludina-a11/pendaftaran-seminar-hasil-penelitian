@@ -119,8 +119,8 @@ export function useAdminDashboard() {
 
   const handleDownloadTemplateDosen = () => {
     const ws = XLSX.utils.json_to_sheet([
-      { "NIP/NPI": "198001012005011001", "Nama Dosen": "Dr. Budi Santoso, M.Si" },
-      { "NIP/NPI": "198202022006021002", "Nama Dosen": "Siti Aminah, M.Kom" }
+      { "Nama Dosen": "Dr. Budi Santoso, M.Si" },
+      { "Nama Dosen": "Siti Aminah, M.Kom" }
     ]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Template_Dosen");
@@ -389,7 +389,7 @@ export function useAdminDashboard() {
       for (const d of usersToGenerate) {
         const result = await handleGenerateAkunDosen(d.id, true);
         if (result.ok) berhasil++;
-        else gagalList.push(`${d.nip} (${d.name}): ${result.error}`);
+        else gagalList.push(`${d.name}: ${result.error}`);
       }
     } else {
       const usersToGenerate = masterAdmin.filter(a => !a.account);
@@ -413,7 +413,7 @@ export function useAdminDashboard() {
     setIsEditMode(true);
     setEditId(data.id);
     setAddForm({
-      nim_nip: type === "mahasiswa" ? data.nim : (type === "dosen" ? data.nip : ""),
+      nim_nip: type === "mahasiswa" ? data.nim : "",
       name: data.name,
       angkatan: type === "mahasiswa" ? (data.angkatan || "60") : "60",
       prodi: type === "admin" ? "" : data.prodi,
@@ -1089,7 +1089,7 @@ export function useAdminDashboard() {
   const rawCurrentMasterData = activeMasterTab === "mahasiswa" 
     ? masterMahasiswa.filter(m => (m.name.toLowerCase().includes(masterSearch.toLowerCase()) || m.nim.toLowerCase().includes(masterSearch.toLowerCase())) && (masterAngkatanFilter === "Semua Angkatan" || m.angkatan === masterAngkatanFilter))
     : activeMasterTab === "dosen"
-    ? masterDosen.filter(d => d.name.toLowerCase().includes(masterSearch.toLowerCase()) || d.nip.toLowerCase().includes(masterSearch.toLowerCase()))
+    ? masterDosen.filter(d => d.name.toLowerCase().includes(masterSearch.toLowerCase()))
     : masterAdmin.filter(a => a.name.toLowerCase().includes(masterSearch.toLowerCase()));
 
   const currentMasterData = [...rawCurrentMasterData].sort((a: any, b: any) => {
@@ -1103,8 +1103,8 @@ export function useAdminDashboard() {
         valA = a.account ? '1' : '0';
         valB = b.account ? '1' : '0';
     } else if (key === 'nim_nip') {
-        valA = a.nim || a.nip || '';
-        valB = b.nim || b.nip || '';
+        valA = a.nim || '';
+        valB = b.nim || '';
     }
 
     if (typeof valA === 'string' && typeof valB === 'string') {

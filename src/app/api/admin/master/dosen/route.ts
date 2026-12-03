@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { catatAktivitas } from "@/lib/audit";
+import { buatKodeDosen, kunciNamaDosen } from "@/lib/kode-dosen";
 
 export async function GET() {
   try {
@@ -67,12 +68,21 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { nip, name, prodi, jabatan, statusDosen } = body;
+    const { prodi, jabatan, statusDosen } = body;
+    const name = String(body.name ?? "").trim();
 
-    if (!nip || !name) {
-      return NextResponse.json({ error: "NIP dan Nama wajib diisi." }, { status: 400 });
+    if (!name) {
+      return NextResponse.json({ error: "Nama wajib diisi." }, { status: 400 });
     }
 
+    // NIP/NPI is no longer asked: the same dosen is recognised by name instead
+    const dosenAda = await db.select({ nama: users.nama }).from(users).where(eq(users.role, "dosen"));
+    if (dosenAda.some((d) => d.nama && kunciNamaDosen(d.nama) === kunciNamaDosen(name))) {
+      return NextResponse.json({ error: "Dosen dengan nama ini sudah terdaftar." }, { status: 409 });
+    }
+
+    // nip_nim is required and unique: an optional NIP (e.g. from scripts) or an internal code
+    const nip = String(body.nip ?? "").trim() || buatKodeDosen();
     const placeholderEmail = `${nip.toLowerCase()}@staff.ipb.ac.id`;
 
     const newUser = await db
@@ -91,13 +101,13 @@ export async function POST(request: Request) {
       })
       .returning();
 
-    catatAktivitas({ kategori: "master", aksi: "master.tambah", deskripsi: `Menambahkan dosen ${name} (${nip})`, targetTipe: "dosen", targetId: newUser[0].id });
+    catatAktivitas({ kategori: "master", aksi: "master.tambah", deskripsi: `Menambahkan dosen ${name}`, targetTipe: "dosen", targetId: newUser[0].id });
 
     return NextResponse.json({
       message: "Data dosen berhasil ditambahkan.",
       dosen: {
         id: newUser[0].id,
-        nip: newUser[0].nipNim,
+        nip: newUser[0].nipNim, // internal only (test-account check), never shown
         name: newUser[0].nama,
         prodi: newUser[0].prodi || "Informatika",
         jabatan: newUser[0].jabatan || "Dosen",
@@ -109,7 +119,7 @@ export async function POST(request: Request) {
     console.error(error);
     const errorString = String(error) + " " + String(error.cause);
     if (errorString.includes("UNIQUE") || errorString.includes("unique")) {
-      return NextResponse.json({ error: "NIP sudah terdaftar." }, { status: 409 });
+      return NextResponse.json({ error: "Data dosen sudah terdaftar." }, { status: 409 });
     }
     return NextResponse.json({ error: "Gagal menambahkan data dosen." }, { status: 500 });
   }

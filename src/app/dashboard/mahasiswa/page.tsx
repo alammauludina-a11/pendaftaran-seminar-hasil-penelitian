@@ -24,7 +24,8 @@ import {
   Lock,
   Megaphone,
   FileCheck,
-  ArrowLeft
+  ArrowLeft,
+  Download
 } from "lucide-react";
 import { HeaderBrand, HeaderIdentitas, HeaderTombol, HeaderPemisah } from "../_components/HeaderDashboard";
 
@@ -548,15 +549,26 @@ export default function MahasiswaDashboard() {
                 <h1 className="text-3xl font-bold text-[#06125C] mb-2">Dashboard Mahasiswa</h1>
                 <p className="text-slate-600">Selamat datang, kelola pendaftaran {selectedSeminarType === "kolokium" ? "seminar kolokium" : "seminar hasil penelitian"} Anda di sini.</p>
               </div>
-              <button
-                onClick={() => {
-                  setSelectedSeminarType(null);
-                  setCurrentView("visual_awal");
-                }}
-                className="bg-white text-[#06125C] border border-[#06125C] hover:bg-slate-50 px-4 py-2 rounded-xl font-bold shadow-sm transition-colors flex items-center gap-2 w-fit"
-              >
-                <ArrowLeft size={18} /> Menu Utama
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                {selectedSeminarType === "kolokium" && (
+                  <a
+                    href="/template/persetujuan-seminar-kolokium.docx"
+                    download="Persetujuan Seminar Kolokium.docx"
+                    className="bg-[#06125C] text-white hover:bg-[#06125C]/90 px-4 py-2 rounded-xl font-bold shadow-sm transition-colors flex items-center gap-2 w-fit"
+                  >
+                    <Download size={18} /> Template Persetujuan Dosen
+                  </a>
+                )}
+                <button
+                  onClick={() => {
+                    setSelectedSeminarType(null);
+                    setCurrentView("visual_awal");
+                  }}
+                  className="bg-white text-[#06125C] border border-[#06125C] hover:bg-slate-50 px-4 py-2 rounded-xl font-bold shadow-sm transition-colors flex items-center gap-2 w-fit"
+                >
+                  <ArrowLeft size={18} /> Menu Utama
+                </button>
+              </div>
             </div>
 
         {activePeriodeData && (

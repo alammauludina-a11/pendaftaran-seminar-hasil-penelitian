@@ -188,7 +188,11 @@ export default function ViewMasterData() {
                           <div className="flex items-center gap-2 text-xs">
                             <span className="text-slate-500 w-12">Pass:</span>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-semibold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded">{m.account.password}</span>
+                              {m.account.password === null ? (
+                                <span className="font-mono font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded" aria-label="Password disembunyikan">****</span>
+                              ) : (
+                                <span className="font-mono font-semibold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded">{m.account.password}</span>
+                              )}
                               {m.account.isPasswordChanged && (
                                 <span className="font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded flex items-center gap-1"><CheckCircle2 size={12}/> Telah Diubah</span>
                               )}

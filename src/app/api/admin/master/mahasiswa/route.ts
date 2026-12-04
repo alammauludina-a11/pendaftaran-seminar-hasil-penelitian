@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { catatAktivitas } from "@/lib/audit";
+import { isAdminUtama } from "@/lib/admin-utama";
 
 export async function GET() {
   try {
@@ -30,6 +31,9 @@ export async function GET() {
       .leftJoin(account, eq(users.id, account.userId))
       .where(eq(users.role, "mahasiswa"));
 
+    // A password the mahasiswa changed themselves is only sent to the first admin; other admins get null
+    const bolehLihatPasswordDiubah = isAdminUtama(session.user as { role?: string; username?: string | null });
+
     const formattedData = mahasiswaData.map((m) => {
       let isPasswordChanged = false;
       if (m.accountCreatedAt && m.accountUpdatedAt) {
@@ -46,7 +50,7 @@ export async function GET() {
         status: m.status || "Aktif",
         account: m.username ? { 
             username: m.username, 
-            password: m.accountPlainPassword || "password123",
+            password: isPasswordChanged && !bolehLihatPasswordDiubah ? null : (m.accountPlainPassword || "password123"),
             isPasswordChanged
         } : null,
       };

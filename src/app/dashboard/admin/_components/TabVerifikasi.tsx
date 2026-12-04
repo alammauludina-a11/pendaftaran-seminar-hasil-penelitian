@@ -27,6 +27,8 @@ export default function TabVerifikasi() {
   } = useAdmin();
   if (!activePeriode) return null;
   const sortProps = { sort: verifikasiSort, onSort: handleSortVerifikasi };
+  // Seminar Kolokium does not use konsentrasi, so its column and filter are hidden there
+  const tampilkanKonsentrasi = activePeriode.jenisSeminar !== "kolokium";
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 flex flex-col gap-4">
@@ -36,6 +38,7 @@ export default function TabVerifikasi() {
             <FileCheck className="text-amber-500" /> Daftar Verifikasi Berkas
           </h2>
           <div className="flex flex-wrap items-center gap-3">
+            {tampilkanKonsentrasi && (
             <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-sm">
               <BookOpen size={16} className="text-slate-400" />
               <select
@@ -49,6 +52,7 @@ export default function TabVerifikasi() {
                 ))}
               </select>
             </div>
+            )}
             <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-sm">
               <Calendar size={16} className="text-slate-400" />
               <select
@@ -84,7 +88,7 @@ export default function TabVerifikasi() {
                   { label: "Konsentrasi", key: "konsentrasi", width: "w-[11%]" },
                   { label: "Jadwal Diajukan", key: "date", width: "w-[10%]" },
                   { label: "Ruangan", key: "room", width: "w-[9%]" },
-                ] as const).map(col => (
+                ] as const).filter(col => tampilkanKonsentrasi || col.key !== "konsentrasi").map(col => (
                   <th key={col.key} className={`px-3 py-3 ${col.width}`}>
                     <SortLabel kunci={col.key} label={col.label} {...sortProps} />
                   </th>
@@ -115,9 +119,11 @@ export default function TabVerifikasi() {
                   <td className="px-3 py-4">
                     <div className="font-medium text-slate-800 leading-snug break-words">{item.title}</div>
                   </td>
-                  <td className="px-3 py-4 text-slate-700 font-medium">
-                    {item.konsentrasi || '-'}
-                  </td>
+                  {tampilkanKonsentrasi && (
+                    <td className="px-3 py-4 text-slate-700 font-medium">
+                      {item.konsentrasi || '-'}
+                    </td>
+                  )}
                   <td className="px-3 py-4 text-slate-600 whitespace-nowrap">
                     <div className="flex items-center gap-1.5"><Calendar size={14} /> {item.date}</div>
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1"><Clock size={12} /> {item.time}</div>

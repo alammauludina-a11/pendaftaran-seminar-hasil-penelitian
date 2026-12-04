@@ -729,7 +729,8 @@ export function useAdminDashboard() {
   };
 
   const uniqueKonsentrasi = Array.from(new Set(activePendaftaran.map(p => p.konsentrasi))).filter(Boolean).sort() as string[];
-  const verifikasiList = selectedKonsentrasiFilter === "Semua Konsentrasi"
+  // Kolokium hides the konsentrasi filter, so a filter picked in a Seminar Hasil periode must not apply there
+  const verifikasiList = selectedKonsentrasiFilter === "Semua Konsentrasi" || activePeriode?.jenisSeminar === "kolokium"
     ? filteredPendaftaran
     : filteredPendaftaran.filter(p => p.konsentrasi === selectedKonsentrasiFilter);
 

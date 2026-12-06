@@ -140,6 +140,9 @@ export default function MahasiswaDashboard() {
   const [calendarDates, setCalendarDates] = useState<any[]>([]);
   const [pengumuman, setPengumuman] = useState<any[]>([]); // For now empty as we haven't implemented full class assignments in dummy data
   const [activePeriodeData, setActivePeriodeData] = useState<any>(null);
+  // True while the dashboard data of the chosen seminar type is still loading, so the pengajuan tab
+  // shows a spinner instead of briefly flashing "Periode Belum Dibuka" (activePeriodeData is null until loaded).
+  const [dashboardLoading, setDashboardLoading] = useState(false);
   const [riwayatTanggalKolokium, setRiwayatTanggalKolokium] = useState<string | null>(null);
   const [kelasData, setKelasData] = useState<any>(null);
   const [kelasMembers, setKelasMembers] = useState<any[]>([]);
@@ -194,10 +197,42 @@ export default function MahasiswaDashboard() {
     // Re-create the interval when seminar type / dospem change so polling never uses stale values
   }, [activeTab, pendaftaranStatus, selectedSeminarType, selectedDospem1, selectedDospem2]);
 
+  // Dashboard responses per seminar type, prefetched while the student is still on the main menu so
+  // choosing a seminar can show the form instantly (it is refreshed in the background afterwards).
+  const dashboardCacheRef = useRef<Record<string, any>>({});
+
+  const prefetchDashboard = async (jenis: string) => {
+    try {
+      const res = await fetch(`/api/mahasiswa/dashboard?jenis=${jenis}`, { cache: "no-store" });
+      if (res.ok) dashboardCacheRef.current[jenis] = await res.json();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    prefetchDashboard("kolokium");
+    prefetchDashboard("hasil_penelitian");
+  }, []);
+
+  // Shows the form straight away from the prefetched data when available; otherwise falls back to the spinner.
+  const openSeminar = (jenis: "kolokium" | "hasil_penelitian") => {
+    setSelectedSeminarType(jenis);
+    const cached = dashboardCacheRef.current[jenis];
+    if (cached) {
+      applyDashboardData(cached);
+      setDashboardLoading(false);
+    } else {
+      setDashboardLoading(true);
+    }
+    fetchDashboardData(jenis); // always refresh in the background
+    setCurrentView("main");
+  };
+
   const fetchDashboardData = async (jenis?: string) => {
+    const seq = ++dashboardRequestSeqRef.current;
     try {
       const seminarType = jenis || selectedSeminarType || "hasil_penelitian";
-      const seq = ++dashboardRequestSeqRef.current;
       const res = await fetch(`/api/mahasiswa/dashboard?jenis=${seminarType}`, { cache: "no-store" });
       if (seq !== dashboardRequestSeqRef.current) return; // a newer request was started meanwhile
       if (!res.ok) {
@@ -207,7 +242,17 @@ export default function MahasiswaDashboard() {
       }
       const data = await res.json();
       if (seq !== dashboardRequestSeqRef.current) return;
-      
+      dashboardCacheRef.current[seminarType] = data;
+      applyDashboardData(data);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      if (seq === dashboardRequestSeqRef.current) setDashboardLoading(false);
+    }
+  };
+
+  const applyDashboardData = (data: any) => {
+    {
       setPengumuman(data.pengumuman || []);
       setMasterDosen(data.masterDosen || []);
       setActivePeriodeData(data.activePeriodeData || null);
@@ -248,8 +293,6 @@ export default function MahasiswaDashboard() {
         setRuanganStatus("idle");
         setRuanganName("");
       }
-    } catch (e) {
-      console.error(e);
     }
   };
 
@@ -483,11 +526,7 @@ export default function MahasiswaDashboard() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-4 sm:px-0">
               <button 
-                onClick={() => {
-                  setSelectedSeminarType("kolokium");
-                  fetchDashboardData("kolokium");
-                  setCurrentView("main");
-                }}
+                onClick={() => openSeminar("kolokium")}
                 className="group relative bg-white rounded-3xl p-6 md:p-10 border-2 border-transparent hover:border-indigo-500 shadow-lg hover:shadow-xl hover:shadow-indigo-500/20 transition-all duration-300 text-left overflow-hidden flex flex-col items-center text-center"
               >
                 <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110">
@@ -501,11 +540,7 @@ export default function MahasiswaDashboard() {
               </button>
 
               <button 
-                onClick={() => {
-                  setSelectedSeminarType("hasil_penelitian");
-                  fetchDashboardData("hasil_penelitian");
-                  setCurrentView("main");
-                }}
+                onClick={() => openSeminar("hasil_penelitian")}
                 className="group relative bg-white rounded-3xl p-6 md:p-10 border-2 border-transparent hover:border-[#06125C] shadow-lg hover:shadow-xl hover:shadow-[#06125C]/20 transition-all duration-300 text-left overflow-hidden flex flex-col items-center text-center"
               >
                 <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110">
@@ -735,7 +770,12 @@ export default function MahasiswaDashboard() {
         {/* Kept mounted (only hidden) on other tabs so filled-in fields and chosen files are not lost when switching tabs */}
         {(
           <div hidden={activeTab !== "pengajuan"} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {selectedSeminarType === "hasil_penelitian" && !isKolokiumSelesai ? (
+            {dashboardLoading ? (
+              <div className="bg-white rounded-3xl p-10 border border-slate-200 shadow-sm flex flex-col items-center justify-center min-h-[400px] gap-4">
+                <div className="w-10 h-10 border-4 border-slate-200 border-t-[#06125C] rounded-full animate-spin" />
+                <p className="text-slate-500 text-sm">Memuat data pengajuan...</p>
+              </div>
+            ) : selectedSeminarType === "hasil_penelitian" && !isKolokiumSelesai ? (
               <div className="bg-white rounded-3xl p-10 border border-slate-200 shadow-sm text-center flex flex-col items-center justify-center min-h-[400px]">
                 <div className="w-20 h-20 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mb-6 shadow-sm border border-amber-100">
                   <XCircle size={40} />

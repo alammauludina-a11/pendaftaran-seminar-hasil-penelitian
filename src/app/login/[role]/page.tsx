@@ -36,8 +36,8 @@ export default function LoginPage() {
             return;
         }
         
-        // Set role cookie for middleware
-        document.cookie = `user-role=${role}; path=/; max-age=604800`;
+        // Set role cookie for middleware (8 hours, same as the session in src/lib/auth.ts)
+        document.cookie = `user-role=${role}; path=/; max-age=28800`;
 
         // Redirect based on role
         if (role === "mahasiswa") {

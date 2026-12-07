@@ -28,6 +28,12 @@ export const auth = betterAuth({
     minPasswordLength: 4,
     maxPasswordLength: 255,
   },
+  session: {
+    // Sessions last 8 hours for every role and are extended while the user stays active
+    // (refreshed at most once an hour). Keep the user-role cookie in login/[role]/page.tsx in sync.
+    expiresIn: 60 * 60 * 8,
+    updateAge: 60 * 60,
+  },
   plugins: [
     username()
   ],

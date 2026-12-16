@@ -6,7 +6,7 @@ import type { KunciUrutVerifikasi } from "@/lib/urut-verifikasi";
 
 type SortState = { key: KunciUrutVerifikasi; order: "asc" | "desc" } | null;
 
-function SortLabel({ kunci, label, sort, onSort }: { kunci: KunciUrutVerifikasi; label: string; sort: SortState; onSort: (k: KunciUrutVerifikasi) => void }) {
+export function SortLabel({ kunci, label, sort, onSort }: { kunci: KunciUrutVerifikasi; label: string; sort: SortState; onSort: (k: KunciUrutVerifikasi) => void }) {
   const aktif = sort?.key === kunci;
   return (
     <button type="button" onClick={() => onSort(kunci)} className="flex items-center gap-1 hover:text-[#06125C] transition-colors" title={`Urutkan berdasarkan ${label.toLowerCase()}`}>

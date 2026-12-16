@@ -283,6 +283,7 @@ export function useAdminDashboard() {
   const [pengumumanSort, setPengumumanSort] = useState<{ key: 'name' | 'kelas' | 'dospem' | 'waktu' | 'moderator' | 'pembahas' | 'status', order: 'asc' | 'desc' }>({ key: 'waktu', order: 'asc' });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [verifikasiSort, setVerifikasiSort] = useState<{ key: KunciUrutVerifikasi, order: 'asc' | 'desc' } | null>(null);
+  const [finalisasiSort, setFinalisasiSort] = useState<{ key: KunciUrutVerifikasi, order: 'asc' | 'desc' } | null>(null);
   const [manajemenKelasFilter, setManajemenKelasFilter] = useState("Semua Kelas");
   const [manajemenKelasSort, setManajemenKelasSort] = useState<{ key: 'name' | 'nim', order: 'asc' | 'desc' } | null>(null);
 
@@ -724,6 +725,17 @@ export function useAdminDashboard() {
   // Click cycles a column: ascending → descending → back to the default order
   const handleSortVerifikasi = (key: KunciUrutVerifikasi) => {
     setVerifikasiSort(prev =>
+      prev?.key !== key ? { key, order: 'asc' } : prev.order === 'asc' ? { key, order: 'desc' } : null
+    );
+  };
+
+  // Finalisasi has its own sort, so sorting the Verifikasi table does not reorder it
+  const belumFinal = filteredPendaftaranTanpaUrut.filter(p => p.status === 'disetujui' && !p.isFinalized);
+  const finalisasiList = finalisasiSort
+    ? urutkanVerifikasi(belumFinal, finalisasiSort.key, finalisasiSort.order)
+    : belumFinal;
+  const handleSortFinalisasi = (key: KunciUrutVerifikasi) => {
+    setFinalisasiSort(prev =>
       prev?.key !== key ? { key, order: 'asc' } : prev.order === 'asc' ? { key, order: 'desc' } : null
     );
   };
@@ -1295,6 +1307,9 @@ export function useAdminDashboard() {
     setIsMobileMenuOpen,
     verifikasiSort,
     handleSortVerifikasi,
+    finalisasiSort,
+    handleSortFinalisasi,
+    finalisasiList,
     setVerifikasiSort,
     manajemenKelasFilter,
     setManajemenKelasFilter,

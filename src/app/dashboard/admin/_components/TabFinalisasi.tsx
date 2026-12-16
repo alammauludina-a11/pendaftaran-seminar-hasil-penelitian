@@ -3,14 +3,16 @@
 import { MapPin, CheckCircle2, XCircle, Clock, CheckSquare, Users, Calendar, UserCheck, Ban } from "lucide-react";
 import { useAdmin } from "../AdminContext";
 import { akunSeDunia } from "@/lib/data-uji";
+import { SortLabel } from "./TabVerifikasi";
 
 export default function TabFinalisasi() {
   const {
-    masterDosen, setPendaftaran, trackWrite, filteredPendaftaran, handleFinalisasi, handleBatalModerator,
+    masterDosen, setPendaftaran, trackWrite, finalisasiList, finalisasiSort, handleSortFinalisasi, handleFinalisasi, handleBatalModerator,
     jalankanSekali, sedangProses,
     activePeriode,
   } = useAdmin();
   if (!activePeriode) return null;
+  const sortProps = { sort: finalisasiSort, onSort: handleSortFinalisasi };
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 flex flex-col gap-6">
@@ -29,10 +31,10 @@ export default function TabFinalisasi() {
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
               <tr>
                 <th className="px-4 py-3 text-center w-px whitespace-nowrap">No</th>
-                <th className="px-4 py-3 w-[16%]">Mahasiswa</th>
+                <th className="px-4 py-3 w-[16%]"><SortLabel kunci="name" label="Mahasiswa" {...sortProps} /></th>
                 <th className="px-4 py-3 w-[8%] whitespace-nowrap">Kelas</th>
-                <th className="px-4 py-3 w-[22%] whitespace-nowrap">Jadwal & Ruangan</th>
-                <th className="px-4 py-3 w-[13%] whitespace-nowrap">Dosen Pembimbing</th>
+                <th className="px-4 py-3 w-[22%] whitespace-nowrap"><SortLabel kunci="date" label="Jadwal & Ruangan" {...sortProps} /></th>
+                <th className="px-4 py-3 w-[13%] whitespace-nowrap"><SortLabel kunci="dospem" label="Dosen Pembimbing" {...sortProps} /></th>
                 <th className="px-4 py-3 w-[13%] whitespace-nowrap">Dosen Moderator</th>
                 <th className="px-4 py-3 w-[13%]">Pembahas</th>
                 <th className="px-4 py-3 text-center w-[9%]">Status</th>
@@ -40,7 +42,7 @@ export default function TabFinalisasi() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredPendaftaran.filter(p => p.status === 'disetujui' && !p.isFinalized).map((item, idx) => (
+              {finalisasiList.map((item, idx) => (
                 <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-4 py-4 text-center text-slate-500 font-medium">{idx + 1}</td>
                   <td className="px-4 py-4">
@@ -224,7 +226,7 @@ export default function TabFinalisasi() {
                   </td>
                 </tr>
               ))}
-              {filteredPendaftaran.filter(p => p.status === 'disetujui' && !p.isFinalized).length === 0 && (
+              {finalisasiList.length === 0 && (
                 <tr>
                   <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
                     Tidak ada pendaftaran yang perlu difinalisasi.
